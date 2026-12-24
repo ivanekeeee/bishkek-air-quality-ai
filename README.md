@@ -3,7 +3,7 @@
 An open, reproducible 48-hour PM2.5 forecast for Bishkek, Kyrgyzstan, with a page in
 Russian, Kyrgyz and English. No API keys are needed.
 
-**Live page: <https://ivanekeeee.github.io/bishkek-air-quality-ai/>**
+**Live page: <https://ivanekeeee.github.io/bishkek-air-quality-ai/>** · [Telegram channel](https://t.me/bishkek_vozduh) (in Russian) · [How we chose the problem](docs/CASE.md)
 
 People in Bishkek judge the air by whether they can see the mountains, so the page draws
 the city as the forecast says it will look. Drag through 48 hours to watch the smog hide
@@ -110,8 +110,8 @@ The downloaded data is in `data/`. To fetch it again: `uv run python -m bishkek_
 Full results are in `results/`. A GitHub Actions job is scheduled twice an hour
 and keeps readings and forecasts in `log/`. GitHub may delay or skip scheduled runs.
 
-To send a morning summary to a Telegram channel, add the repository secrets
-`TELEGRAM_TOKEN` and `TELEGRAM_CHAT`. Without them nothing is sent.
+To send a morning summary to a Telegram channel, add the repository secret
+`TELEGRAM_TOKEN` and set `TELEGRAM_CHAT` in the workflow. Without the token nothing is sent.
 
 ## Related work
 

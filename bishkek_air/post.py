@@ -1,6 +1,6 @@
 """Send one morning summary a day to a Telegram channel.
 
-Does nothing unless TELEGRAM_TOKEN and TELEGRAM_CHAT are set as repository secrets.
+Does nothing unless TELEGRAM_TOKEN (a repository secret) and TELEGRAM_CHAT are set.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def summary(forecast: dict, now: pd.Timestamp) -> str:
     pairs = today["pm25"].rolling(2).mean()
     i = int(pairs.idxmin())
     start, mean = today["time"][i - 1], today["pm25"].mean()
-    lines = [f"Воздух Бишкека на {start:%d.%m}",
+    lines = [f"Сегодня выходить? Воздух Бишкека на {start:%d.%m}",
              f"Днём в среднем около {mean:.0f} мкг/м³ PM2.5: {level(mean)}.",
              f"Чище всего с {start:%H:%M} до {start + pd.Timedelta(hours=2):%H:%M}, около {pairs[i]:.0f}.",
              f"Мороз: ощущается до {today['feels'].min():.0f} °C.".replace("-", "−")

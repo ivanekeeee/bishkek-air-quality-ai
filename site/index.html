@@ -110,7 +110,7 @@ a{color:inherit;text-underline-offset:3px}
 <div aria-live="polite"><p id="verdict"></p>
 <dl class="facts" id="facts"><dt data-t="kAir"></dt><dd id="fAir"></dd><dt data-t="kCold"></dt><dd id="fCold"></dd><dt data-t="kRoad"></dt><dd><span id="fRoad"></span> <a href="https://2gis.kg/bishkek" data-t="jamLink"></a></dd><dt data-t="kPower"></dt><dd><span data-t="powerTip"></span> <a href="https://economist.kg/otklyucheniya-elektrichestva/" data-t="powerLink"></a></dd></dl></div>
 <div class="row"><button class="go" id="copy" data-t="copy"></button><button class="alt" id="install" data-t="install"></button></div>
-<p id="installHow" role="status" style="margin-top:10px"></p><p class="soft" data-t="saved"></p><p class="soft" data-t="rule"></p></section>
+<p style="margin:14px 0 0"><a href="https://t.me/bishkek_vozduh" data-t="channel"></a></p><p id="installHow" role="status" style="margin-top:10px"></p><p class="soft" data-t="saved"></p><p class="soft" data-t="rule"></p></section>
 <p class="alert" id="alert" role="status"></p>
 <section class="cut"><h2 data-t="cut"></h2><p data-t="cutIntro"></p><p id="split" style="font-weight:600"></p>
 <div id="town"></div><div id="here" aria-live="polite"></div>
@@ -132,7 +132,7 @@ a{color:inherit;text-underline-offset:3px}
 </main>
 <script>
 const T={
-ru:{goTitle:"Выходить сейчас?",mine:v=>`У выбранного вами датчика ${v}.`,who:["Ребёнок","Взрослый","Пожилой или больной"],whoAsk:"Кто идёт",verdict:["Можно выходить","Только ненадолго","Лучше остаться дома"],
+ru:{goTitle:"Выходить сейчас?",channel:"Утренняя сводка в Telegram",mine:v=>`У выбранного вами датчика ${v}.`,who:["Ребёнок","Взрослый","Пожилой или больной"],whoAsk:"Кто идёт",verdict:["Можно выходить","Только ненадолго","Лучше остаться дома"],
 airNow:(v,c,live)=>`${v} мкг/м³ PM2.5, ${c.toLowerCase()}. ${live?"По датчикам и прогнозу, берём худшее.":"По прогнозу, свежих датчиков нет."}`,mask:"Если идёте, нужна маска FFP2 или KN95. Тканевая почти не помогает.",
 feel:v=>`Ощущается как ${v} °C.`,coldTip:["","Наденьте шапку и варежки, оденьтесь слоями.","Закройте лицо, заходите греться.","Открытая кожа может обморозиться примерно за 30 минут."],
 kAir:"Воздух",kCold:"Мороз",kRoad:"Дорога",kPower:"Свет",snowSoon:"В ближайшие 6 часов ждём снег, может быть скользко.",jam:"В пробке закройте окна и включите рециркуляцию.",jamLink:"Пробки на карте",powerTip:"Без света не грейтесь мангалом, углём или генератором в помещении: угарным газом можно отравиться насмерть.",powerLink:"Где отключат свет",
@@ -153,7 +153,7 @@ none:"нет данных",issued:"Прогноз выпущен",err:e=>`В п�
 peak:(v,t)=>`Самый грязный час: ${t}, около ${v} мкг/м³.`,old:"Прогноз устарел: последнее обновление не удалось. Не полагайтесь на эти числа.",fail:"Не удалось загрузить прогноз.",
 cat:["Хорошо","Умеренно","Вредно для чувствительных групп","Вредно","Очень вредно","Опасно"],
 adv:["Обычные прогулки подходят всем.","Особо чувствительным людям стоит следить за самочувствием.","Детям, пожилым и людям с болезнями сердца и лёгких лучше сократить долгие нагрузки на улице.","Сократите долгие нагрузки на улице; чувствительным группам лучше их избегать.","Избегайте долгих нагрузок на улице; чувствительным группам лучше остаться в помещении.","По возможности оставайтесь в помещении с закрытыми окнами."]},
-ky:{goTitle:"Азыр чыгууга болобу?",mine:v=>`Сиз тандаган датчикте ${v}.`,who:["Бала","Чоң киши","Улгайган же оорулуу"],whoAsk:"Ким чыгат",verdict:["Чыкса болот","Кыска убакытка гана","Үйдө калган жакшы"],
+ky:{goTitle:"Азыр чыгууга болобу?",channel:"Telegram-канал (орусча)",mine:v=>`Сиз тандаган датчикте ${v}.`,who:["Бала","Чоң киши","Улгайган же оорулуу"],whoAsk:"Ким чыгат",verdict:["Чыкса болот","Кыска убакытка гана","Үйдө калган жакшы"],
 airNow:(v,c,live)=>`${v} мкг/м³ PM2.5, ${c.toLowerCase()}. ${live?"Датчиктер жана болжол боюнча, начары алынды.":"Болжол боюнча, жаңы датчик маалыматы жок."}`,mask:"Чыксаңыз, FFP2 же KN95 маска керек. Кездеме маска дээрлик жардам бербейт.",
 feel:v=>`${v} °C катары сезилет.`,coldTip:["","Баш кийим, мээлей кийип, кабаттап кийиниңиз.","Бетиңизди жабыңыз, жылуу жерге кирип туруңуз.","Ачык тери болжол менен 30 мүнөттө үшүшү мүмкүн."],
 kAir:"Аба",kCold:"Суук",kRoad:"Жол",kPower:"Жарык",snowSoon:"Жакынкы 6 саатта кар күтүлөт, жол тайгак болушу мүмкүн.",jam:"Тыгында терезени жаап, абаны ичинен айлантууну күйгүзүңүз.",jamLink:"Картадагы тыгындар",powerTip:"Жарык жокто үйдүн ичинде мангал, көмүр же генератор менен жылынбаңыз: ис газынан өлүмгө дуушар болушу мүмкүн.",powerLink:"Жарык кайда өчөт",
@@ -174,7 +174,7 @@ none:"маалымат жок",issued:"Болжол чыккан убакыт",e
 peak:(v,t)=>`Эң кир саат: ${t}, болжол менен ${v} мкг/м³.`,old:"Болжол эскирген: акыркы жаңыртуу ишке ашкан жок. Бул сандарга таянбаңыз.",fail:"Болжолду жүктөө мүмкүн болгон жок.",
 cat:["Жакшы","Орточо","Сезимтал топтор үчүн зыяндуу","Зыяндуу","Өтө зыяндуу","Коркунучтуу"],
 adv:["Сейилдөө баарына ылайыктуу.","Өзгөчө сезимтал адамдар ден соолугуна көз салсын.","Балдар, улгайгандар, жүрөк жана өпкө оорусу барлар сырттагы узак жүктөмдү азайтсын.","Сырттагы узак жүктөмдү азайтыңыз; сезимтал топтор андан алыс болсун.","Сырттагы узак жүктөмдөн алыс болуңуз; сезимтал топтор үйдө болгону жакшы.","Мүмкүн болсо терезелерди жаап, үйдө болуңуз."]},
-en:{goTitle:"Go out now?",mine:v=>`Your chosen sensor shows ${v}.`,who:["Child","Adult","Older or unwell"],whoAsk:"Who is going",verdict:["Fine to go out","Keep it short","Better to stay in"],
+en:{goTitle:"Go out now?",channel:"Telegram channel (in Russian)",mine:v=>`Your chosen sensor shows ${v}.`,who:["Child","Adult","Older or unwell"],whoAsk:"Who is going",verdict:["Fine to go out","Keep it short","Better to stay in"],
 airNow:(v,c,live)=>`${v} µg/m³ PM2.5, ${c.toLowerCase()}. ${live?"From sensors and forecast, whichever is worse.":"From the forecast; no fresh sensor readings."}`,mask:"If you go, wear an FFP2 or KN95 mask. Cloth masks barely help.",
 feel:v=>`Feels like ${v} °C.`,coldTip:["","Wear a hat, mittens and layers.","Cover your face and go indoors to warm up.","Bare skin can freeze in about 30 minutes."],
 kAir:"Air",kCold:"Cold",kRoad:"Roads",kPower:"Power",snowSoon:"Snow is expected within 6 hours, so it may be slippery.",jam:"In traffic, close the windows and recirculate the air.",jamLink:"Traffic map",powerTip:"In a power cut, never heat a room with a grill, charcoal or generator: carbon monoxide can kill.",powerLink:"Planned power cuts",
