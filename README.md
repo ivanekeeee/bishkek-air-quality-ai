@@ -3,6 +3,12 @@
 An open, reproducible 48-hour PM2.5 forecast for Bishkek, Kyrgyzstan, with a page in
 Russian, Kyrgyz and English. No API keys are needed.
 
+**Live page: <https://ivanekeeee.github.io/bishkek-air-quality-ai/>**
+
+People in Bishkek judge the air by whether they can see the mountains, so the page draws
+the city as the forecast says it will look. Drag through 48 hours to watch the smog hide
+or reveal the Ala-Too range, lift the smog to compare, and find the cleanest time to go out.
+
 **Status: experimental, first version, no known users yet.** It does not replace
 official warnings or medical advice.
 

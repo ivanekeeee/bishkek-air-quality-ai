@@ -3,86 +3,201 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Воздух Бишкека: прогноз PM2.5 на 48 часов</title>
-<meta name="description" content="Открытый экспериментальный прогноз PM2.5 для Бишкека на 48 часов.">
+<title>Воздух Бишкека: видно ли горы?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23174f7a' d='M0 28 12 6l7 12 4-6 9 16z'/%3E%3C/svg%3E">
+<meta name="description" content="Панорама Бишкека, которая тонет в смоге по прогнозу PM2.5 на 48 часов. Открытый эксперимент.">
 <style>
-:root{--bg:#eef1f3;--card:#fff;--ink:#18222b;--soft:#52616d;--line:#d5dce1;color-scheme:light dark}
-@media(prefers-color-scheme:dark){:root{--bg:#12181d;--card:#1b242b;--ink:#eaf0f3;--soft:#a5b3bd;--line:#33404a}}
+:root{--snow:#e9eff4;--ink:#17293a;--soft:#4c6072;--line:#c3d0db;--act:#174f7a;--actink:#fff;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--snow:#17232f;--ink:#e6eef5;--soft:#a3b5c5;--line:#35495b;--act:#a9d2f2;--actink:#10202e}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:auto;padding:20px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
-h1{font-size:1.55rem;line-height:1.2;margin:0}h2{font-size:1.1rem;margin:0 0 8px}
-nav button{font:inherit;min-width:48px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
-nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px}
-.big{font-size:2.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
-.big small{font-size:1rem;font-weight:400;color:var(--soft)}
-.tag{display:inline-block;margin-top:8px;padding:4px 12px;border-left:10px solid var(--c);background:var(--bg);border-radius:4px;font-weight:600}
-p{margin:8px 0}.soft{color:var(--soft);font-size:.92rem}
-#chart{display:flex;align-items:flex-end;gap:2px;height:190px;margin-top:12px;border-bottom:1px solid var(--line)}
-#chart i{flex:1;background:var(--c);border-radius:2px 2px 0 0;min-height:2px}
-#axis{display:flex;justify-content:space-between;font-size:.82rem;color:var(--soft);margin-top:6px}
-#notice{font-weight:600}#notice:empty{display:none}.warn{border-left:6px solid #c2410c}a{color:inherit}
+body{margin:0;background:var(--snow);color:var(--ink);font:1.0625rem/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #ffb347;outline-offset:2px}
+.scene{position:relative;height:min(66vh,620px);min-height:430px;overflow:hidden;color:var(--on)}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.over{position:relative;max-width:1080px;margin:auto;padding:16px 20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.top button{min-width:44px;min-height:44px;border:0;background:none;color:inherit;border-radius:6px}
+.top button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;font-weight:700}
+h1{font-size:clamp(2.1rem,6.4vw,4.4rem);line-height:1.02;letter-spacing:-.025em;font-weight:750;margin:3vh 0 10px;max-width:13ch;text-wrap:balance}
+.read{font-size:1.15rem;margin:0;font-variant-numeric:tabular-nums}
+.read b{font-size:1.35rem}
+.time{background:var(--ink);color:var(--snow)}
+.time>div,main{max-width:1080px;margin:auto;padding:14px 20px}
+.track{position:relative;height:92px}
+#bars{position:absolute;inset:0;display:flex;align-items:flex-end;gap:2px}
+#bars i{flex:1;min-height:3px;background:var(--c);opacity:.55}
+#bars i.on{opacity:1;box-shadow:0 0 0 2px var(--snow)}
+.track:focus-within{outline:3px solid #ffb347;outline-offset:4px}
+#hour{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.axis{display:flex;justify-content:space-between;font-size:.9rem;padding-top:6px;font-variant-numeric:tabular-nums}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.acts button{min-height:44px;padding:0 18px;border:2px solid currentColor;background:none;color:inherit;border-radius:6px;font-weight:600}
+.acts button[aria-pressed=true]{background:var(--snow);color:var(--ink)}
+.acts p{margin:0;font-size:.95rem}
+main{padding-top:0;padding-bottom:56px}
+.alert{margin:20px 0 0;padding:14px 18px;background:#ffe2c2;color:#4a2300;font-weight:600;max-width:none}
+.alert:empty{display:none}
+.cols{display:grid;grid-template-columns:3fr 2fr;gap:28px 64px;margin-top:36px}
+h2{font-size:1.6rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}
+h3{font-size:1.0625rem;margin:0 0 2px}
+p{margin:0 0 10px;max-width:62ch}
+.soft{color:var(--soft);font-size:.95rem}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{padding:0 0 8px}
+.pick{display:flex;gap:8px}.pick label{position:relative}
+.pick input{position:absolute;opacity:0;inset:0}
+.pick span{display:grid;place-items:center;min-width:72px;min-height:48px;border:2px solid var(--line);border-radius:6px;font-weight:600}
+.pick input:checked+span{background:var(--act);border-color:var(--act);color:var(--actink)}
+.pick input:focus-visible+span{outline:3px solid #ffb347;outline-offset:2px}
+.win{font-size:clamp(1.35rem,3.4vw,1.8rem);font-weight:700;line-height:1.2;margin-bottom:8px}
+.go{min-height:48px;padding:0 20px;border:0;border-radius:6px;background:var(--act);color:var(--actink);font-weight:600}
+.num{font-size:2.1rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.side>div+div{margin-top:24px}
+.foot{border-top:1px solid var(--line);margin-top:40px;padding-top:24px}
+a{color:inherit;text-underline-offset:3px}
+@media(max-width:720px){.cols{grid-template-columns:1fr}.scene{height:58vh}}
+@media(prefers-reduced-motion:reduce){.puff{display:none}}
+.puff{animation:puff 9s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.55}to{transform:translate(70px,-46px) scale(2.3);opacity:0}}
 </style>
 </head>
-<body><main>
-<header><h1 data-t="title"></h1>
-<nav aria-label="Language"><button data-l="ru">RU</button> <button data-l="ky">KG</button> <button data-l="en">EN</button></nav></header>
-<section id="status" class="warn" role="status" hidden></section>
-<section><h2 data-t="next"></h2><div class="big"><span id="avg">…</span> <small data-t="unit"></small></div>
-<div class="tag" id="tag"></div><p id="notice"></p><p id="advice"></p><p class="soft" id="error"></p></section>
-<section><h2 data-t="chart"></h2><div id="chart" role="img"></div><div id="axis"></div><p id="peak"></p></section>
-<section><h2 data-t="sensor"></h2><div class="big"><span id="now">…</span> <small data-t="unit"></small></div><p class="soft" data-t="sensorNote"></p></section>
-<section class="warn"><h2 data-t="limits"></h2><p data-t="limitsText"></p></section>
-<p class="soft"><span id="issued"></span> <span data-t="sources"></span></p>
+<body>
+<header class="scene" id="scene">
+<svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="art"></svg>
+<div class="over">
+<div class="top"><span data-t="title"></span><nav aria-label="Language"><button data-l="ru">RU</button><button data-l="ky">KG</button><button data-l="en">EN</button></nav></div>
+<h1 id="see">…</h1><p class="read" id="read"></p>
+</div>
+</header>
+<section class="time"><div>
+<div class="track"><div id="bars" aria-hidden="true"></div><input type="range" id="hour" min="0" max="47" value="0" disabled></div>
+<div class="axis" id="axis"></div>
+<div class="acts"><button id="play"></button><button id="clear" aria-pressed="false"></button><p id="hint" data-t="drag"></p></div>
+</div></section>
+<main>
+<p class="alert" id="alert" role="status"></p>
+<div class="cols">
+<section><h2 data-t="plan"></h2>
+<fieldset><legend data-t="howLong"></legend><div class="pick" id="pick"></div></fieldset>
+<div aria-live="polite"><p class="win" id="win"></p><p id="gain"></p><p id="bad"></p></div>
+<button class="go" id="go" data-t="show" hidden></button><p class="soft" style="margin-top:12px" data-t="range"></p></section>
+<section class="side">
+<div><h3 data-t="day"></h3><div class="num" id="avg">…</div><p id="cat"></p><p id="advice"></p></div>
+<div><h3 data-t="sensor"></h3><div class="num" id="now">…</div><p class="soft" data-t="sensorNote"></p></div>
+</section></div>
+<div class="cols foot">
+<section><h2 data-t="why"></h2><p data-t="whyText"></p><p><a href="https://www.unep.org/news-and-stories/press-release/ditch-coal-homes-tackle-air-pollution-bishkek-un-report" data-t="whyLink"></a></p><button class="go" id="share" data-t="share"></button></section>
+<section><h2 data-t="limits"></h2><p data-t="limitsText"></p><p id="error"></p><p class="soft" data-t="drawn"></p><p class="soft"><span id="issued"></span> <span data-t="sources"></span> <a href="https://github.com/ivanekeeee/bishkek-air-quality-ai">GitHub</a></p></section>
+</div>
 </main>
 <script>
 const T={
-ru:{title:"Воздух Бишкека",next:"Прогноз: среднее за 24 часа",unit:"мкг/м³ PM2.5",chart:"Следующие 48 часов",sensor:"Датчик «1000 мелочей» сейчас",
+ru:{see:["Горы видно","Горы едва видно","Гор не видно"],drag:"Ведите по часам, чтобы увидеть воздух этого часа",hourLabel:"Час прогноза",play:"Прожить 48 часов",stop:"Остановить",clear:"Убрать смог",back:"Вернуть смог",lift:"Если бы не смог",clean:"Так город выглядел бы в чистом воздухе",
+drawn:"Панорама нарисована по прогнозу PM2.5: чем грязнее воздух, тем ближе граница видимости. Это не камера, туман и влажность не учтены.",plan:"Когда лучше выйти?",howLong:"Сколько вы будете на улице",h:n=>n+" ч",
+best:(a,b)=>`Чище всего с ${a} до ${b}`,less:p=>`За это время вы вдохнёте примерно на ${p}% меньше PM2.5, чем в самые грязные часы.`,avgIs:v=>`В среднем около ${v} мкг/м³.`,stillBad:"Даже это время вредное. Если выход можно отложить, лучше отложить.",show:"Показать на панораме",noPlan:"Для этого не хватает часов прогноза.",range:"Смотрим только время с 7:00 до 22:00.",
+why:"Откуда смог",whyText:"По данным ООН, главный источник загрязнения в Бишкеке — отопление домов углём. В безветренный мороз дым остаётся над городом.",whyLink:"Отчёт UNEP и UNDP",share:"Поделиться",copied:"Ссылка скопирована",day:"Среднее за 24 часа",title:"Воздух Бишкека",next:"Прогноз: среднее за 24 часа",unit:"мкг/м³ PM2.5",chart:"Следующие 48 часов",sensor:"Датчик «1000 мелочей» сейчас",
 sensorNote:"Сырое показание одного недорогого датчика AirGradient, без поправки. При сильном смоге и высокой влажности такие датчики могут заметно ошибаться.",
 limits:"Это эксперимент",limitsText:"Прогноз строится по погоде и показаниям одного датчика и не видит внезапных выбросов. Он не заменяет официальные предупреждения и советы врача.",
 sources:"Данные: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"нет данных",issued:"Прогноз выпущен",worse:"Датчик сейчас показывает воздух хуже прогноза. Ориентируйтесь на показания датчика.",raw:"Прогноз пока не подстроен под датчик: накоплено мало показаний. Он может сильно занижать смог.",err:e=>`В проверке за январь–март 2026 прогноз на отдельный час ошибался в среднем на ${e} мкг/м³ и чаще занижал смог.`,
 peak:(v,t)=>`Самый грязный час: ${t}, около ${v} мкг/м³.`,old:"Прогноз устарел: последнее обновление не удалось. Не полагайтесь на эти числа.",fail:"Не удалось загрузить прогноз.",
 cat:["Хорошо","Умеренно","Вредно для чувствительных групп","Вредно","Очень вредно","Опасно"],
 adv:["Обычные прогулки подходят всем.","Особо чувствительным людям стоит следить за самочувствием.","Детям, пожилым и людям с болезнями сердца и лёгких лучше сократить долгие нагрузки на улице.","Сократите долгие нагрузки на улице; чувствительным группам лучше их избегать.","Избегайте долгих нагрузок на улице; чувствительным группам лучше остаться в помещении.","По возможности оставайтесь в помещении с закрытыми окнами."]},
-ky:{title:"Бишкектин абасы",next:"Болжол: 24 сааттык орточо",unit:"мкг/м³ PM2.5",chart:"Кийинки 48 саат",sensor:"«1000 мелочей» датчиги азыр",
+ky:{see:["Тоолор көрүнүп турат","Тоолор араң көрүнөт","Тоолор көрүнбөйт"],drag:"Ошол сааттагы абаны көрүү үчүн сааттарды жылдырыңыз",hourLabel:"Болжолдун сааты",play:"48 саатты көрүү",stop:"Токтотуу",clear:"Ышты алып салуу",back:"Ышты кайтаруу",lift:"Ыш болбосо",clean:"Таза абада шаар ушундай көрүнмөк",
+drawn:"Панорама PM2.5 болжолу боюнча тартылган: аба канчалык кир болсо, көрүнүү ошончолук жакын. Бул камера эмес, туман жана нымдуулук эсепке алынган жок.",plan:"Качан чыккан жакшы?",howLong:"Сыртта канча убакыт болосуз",h:n=>n+" саат",
+best:(a,b)=>`Эң таза убакыт: ${a} – ${b}`,less:p=>`Бул убакта эң кир сааттарга караганда болжол менен ${p}% аз PM2.5 дем аласыз.`,avgIs:v=>`Орточо болжол менен ${v} мкг/м³.`,stillBad:"Бул убакыт да зыяндуу. Мүмкүн болсо, чыгууну кийинкиге калтырыңыз.",show:"Панорамада көрсөтүү",noPlan:"Бул үчүн болжолдун сааттары жетишсиз.",range:"7:00дөн 22:00гө чейинки убакыт гана каралат.",
+why:"Ыш кайдан чыгат",whyText:"БУУнун маалыматы боюнча, Бишкектеги булгануунун негизги булагы — үйлөрдү көмүр менен жылытуу. Шамалсыз суукта түтүн шаардын үстүндө калат.",whyLink:"UNEP жана UNDP отчёту",share:"Бөлүшүү",copied:"Шилтеме көчүрүлдү",day:"24 сааттык орточо",title:"Бишкектин абасы",next:"Болжол: 24 сааттык орточо",unit:"мкг/м³ PM2.5",chart:"Кийинки 48 саат",sensor:"«1000 мелочей» датчиги азыр",
 sensorNote:"Бир арзан AirGradient датчигинин түзөтүлбөгөн көрсөткүчү. Катуу ышта жана жогорку нымдуулукта мындай датчиктер жаңылышы мүмкүн.",
 limits:"Бул эксперимент",limitsText:"Болжол аба ырайына жана бир датчиктин көрсөткүчүнө негизделген, күтүүсүз чыгарууларды көрбөйт. Ал расмий эскертүүлөрдү жана дарыгердин кеңешин алмаштырбайт.",
 sources:"Маалымат: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"маалымат жок",issued:"Болжол чыккан убакыт",worse:"Датчик азыр болжолдон начар абаны көрсөтүп жатат. Датчиктин көрсөткүчүнө таяныңыз.",raw:"Болжол азырынча датчикке ылайыкталган эмес: көрсөткүчтөр аз топтолгон. Ал ышты кыйла төмөн көрсөтүшү мүмкүн.",err:e=>`2026-жылдын январь–март айларындагы текшерүүдө бир сааттык болжол орточо ${e} мкг/м³ жаңылып, ышты көбүнчө төмөн көрсөткөн.`,
 peak:(v,t)=>`Эң кир саат: ${t}, болжол менен ${v} мкг/м³.`,old:"Болжол эскирген: акыркы жаңыртуу ишке ашкан жок. Бул сандарга таянбаңыз.",fail:"Болжолду жүктөө мүмкүн болгон жок.",
 cat:["Жакшы","Орточо","Сезимтал топтор үчүн зыяндуу","Зыяндуу","Өтө зыяндуу","Коркунучтуу"],
 adv:["Сейилдөө баарына ылайыктуу.","Өзгөчө сезимтал адамдар ден соолугуна көз салсын.","Балдар, улгайгандар, жүрөк жана өпкө оорусу барлар сырттагы узак жүктөмдү азайтсын.","Сырттагы узак жүктөмдү азайтыңыз; сезимтал топтор андан алыс болсун.","Сырттагы узак жүктөмдөн алыс болуңуз; сезимтал топтор үйдө болгону жакшы.","Мүмкүн болсо терезелерди жаап, үйдө болуңуз."]},
-en:{title:"Bishkek air",next:"Forecast: 24-hour average",unit:"µg/m³ PM2.5",chart:"Next 48 hours",sensor:"“1000 Melochey” sensor now",
+en:{see:["You can see the mountains","The mountains are barely visible","The mountains are gone"],drag:"Drag through the hours to see the air at that time",hourLabel:"Forecast hour",play:"Play 48 hours",stop:"Stop",clear:"Lift the smog",back:"Bring the smog back",lift:"Without the smog",clean:"How the city would look in clean air",
+drawn:"The view is drawn from the PM2.5 forecast: the dirtier the air, the nearer the limit of sight. It is not a camera, and fog and humidity are left out.",plan:"When is it best to go out?",howLong:"How long you will be outside",h:n=>n+" h",
+best:(a,b)=>`Cleanest from ${a} to ${b}`,less:p=>`You would breathe in about ${p}% less PM2.5 than in the dirtiest hours.`,avgIs:v=>`About ${v} µg/m³ on average.`,stillBad:"Even this time is unhealthy. If going out can wait, let it wait.",show:"Show in the view",noPlan:"There are not enough forecast hours for this.",range:"Only 7:00 to 22:00 is considered.",
+why:"Where the smog comes from",whyText:"According to the UN, the main source of pollution in Bishkek is heating homes with coal. On cold, windless days the smoke stays over the city.",whyLink:"UNEP and UNDP report",share:"Share",copied:"Link copied",day:"24-hour average",title:"Bishkek air",next:"Forecast: 24-hour average",unit:"µg/m³ PM2.5",chart:"Next 48 hours",sensor:"“1000 Melochey” sensor now",
 sensorNote:"Raw, uncorrected reading from one low-cost AirGradient sensor. Such sensors can be well off in heavy smog and high humidity.",
 limits:"This is an experiment",limitsText:"The forecast uses weather and one sensor, and cannot see sudden emissions. It does not replace official warnings or medical advice.",
 sources:"Data: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"no data",issued:"Forecast issued",worse:"The sensor is reading worse air than the forecast right now. Go by the sensor.",raw:"This forecast is not yet adjusted to the sensor because few readings are stored. It may show far too little smog.",err:e=>`Tested on January–March 2026, the forecast for a single hour was off by ${e} µg/m³ on average, and more often too low.`,
 peak:(v,t)=>`Worst hour: ${t}, about ${v} µg/m³.`,old:"This forecast is out of date because the last update failed. Do not rely on these numbers.",fail:"The forecast could not be loaded.",
 cat:["Good","Moderate","Unhealthy for sensitive groups","Unhealthy","Very unhealthy","Hazardous"],
 adv:["Normal outdoor activity is fine for everyone.","Unusually sensitive people should watch for symptoms.","Children, older people and those with heart or lung disease should cut back on long outdoor exertion.","Cut back on long outdoor exertion; sensitive groups should avoid it.","Avoid long outdoor exertion; sensitive groups should stay indoors.","Stay indoors with windows closed if you can."]}};
-const LIM=[9,35.4,55.4,125.4,225.4],COL=["#2e9e5b","#d9a400","#e8710a","#d1343b","#8a3fa0","#7a1f3d"];
-const level=v=>{const i=LIM.findIndex(x=>v<=x);return i<0?5:i},$=id=>document.getElementById(id);
-let data=null,failed=false,lang="ru";
+const LIM=[9,35.4,55.4,125.4,225.4],COL=["#35a566","#dcb021","#ee7f22","#dd4048","#9b51b3","#a8325a"];
+const level=v=>{const i=LIM.findIndex(x=>v<=x);return i<0?5:i},$=id=>document.getElementById(id),TZ="Asia/Bishkek";
+let data=null,failed=false,lang="ru",at=0,shown=null,lifted=false,timer=0,hours=2,plan=null;
 try{const s=localStorage.getItem("lang");if(T[s])lang=s}catch{}
-const when=s=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bishkek",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(s)).map(x=>[x.type,x.value]));return `${p.day}.${p.month} ${p.hour}:${p.minute}`};
-function draw(){
- const t=T[lang];document.documentElement.lang=lang;document.title=t.title+" · PM2.5";
- document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
- document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
- const st=$("status");st.hidden=!failed;st.textContent=failed?t.fail:"";
- if(!data)return;
- if(Date.now()-new Date(data.issued)>6*36e5){st.hidden=false;st.textContent=t.old}
- const h=data.hours,avg=h.slice(0,24).reduce((a,x)=>a+x.pm25,0)/24,l=level(avg);
- $("avg").textContent=Math.round(avg);$("tag").textContent=t.cat[l];$("tag").style.setProperty("--c",COL[l]);const now=data.sensor&&Date.now()-new Date(data.sensor.time)<3*36e5?data.sensor.pm25_raw:null,first=level(h[0].pm25),worse=now!==null&&level(now)>Math.max(l,first);$("advice").textContent=t.adv[worse?level(now):l];$("notice").textContent=[worse?t.worse:"",data.shifted?"":t.raw].join(" ").trim();
- $("error").textContent=t.err(Math.round(data.typical_error));
- const top=h.reduce((a,x)=>x.pm25>a.pm25?x:a),peak=t.peak(Math.round(top.pm25),when(top.time));
- $("peak").textContent=peak;$("chart").setAttribute("aria-label",peak);
- $("chart").replaceChildren(...h.map(x=>{const b=document.createElement("i");b.style.height=x.pm25/top.pm25*100+"%";b.style.setProperty("--c",COL[level(x.pm25)]);b.title=`${when(x.time)}: ${Math.round(x.pm25)}`;return b}));
- $("axis").replaceChildren(...[0,24,47].map(i=>{const s=document.createElement("span");s.textContent=when(h[i].time);return s}));
- $("now").textContent=now===null?t.none:Math.round(now);
- $("issued").textContent=`${t.issued}: ${when(data.issued)}.`;
-}
+const parts=s=>Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(s)).map(x=>[x.type,x.value]));
+const when=s=>{const p=parts(s);return `${p.day}.${p.month} ${p.hour}:${p.minute}`},clock=s=>{const p=parts(s);return `${p.hour}:${p.minute}`};
+
+/* The view. Each layer has a distance in km; what survives of it is exp(-extinction*distance). */
+const NS="http://www.w3.org/2000/svg",art=$("art"),el=(n,a,p=art)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);p.append(e);return e};
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const ridge=(base,amp,step)=>{let pts=[];for(let x=-20;x<=1220;x+=step)pts.push([x,base-amp*(.35+.65*rnd())*(.75+.25*Math.sin(x/190))]);return pts};
+const shape=p=>"M-20 560 "+p.map(q=>"L"+q[0]+" "+q[1].toFixed(1)).join(" ")+" L1220 560Z";
+/* Sky and haze share one gradient, so whatever the smog hides melts into the sky without an edge. */
+const defs=el("defs",{}),grad=el("linearGradient",{id:"sky",gradientUnits:"userSpaceOnUse",x1:0,y1:0,x2:0,y2:470},defs),stops=[0,1].map(o=>el("stop",{offset:o},grad));
+el("rect",{width:1200,height:560,fill:"url(#sky)"});
+const layers=[];
+function layer(km,day,night,d,extra){const g=el("g",{}),body=el("path",{d},g);if(extra)extra(g);layers.push({km,day,night,body,haze:el("path",{d,fill:"url(#sky)",stroke:"url(#sky)","stroke-width":2.5},g)})}
+const peaks=ridge(330,170,46);
+layer(35,[108,134,163],[34,50,76],shape(peaks),g=>{let s="";peaks.forEach((q,i)=>{if(i&&i<peaks.length-1&&q[1]<peaks[i-1][1]&&q[1]<peaks[i+1][1]){const a=peaks[i-1],b=peaks[i+1],m=(u,k)=>[u[0]+(q[0]-u[0])*k,u[1]+(q[1]-u[1])*k],l=m(a,.42),r=m(b,.42);s+=`M${l}L${q}L${r}L${q[0]+9} ${r[1]-10}L${q[0]} ${l[1]+4}L${q[0]-9} ${l[1]-12}Z`}});el("path",{d:shape(peaks)},el("clipPath",{id:"ridge"},defs));el("path",{d:s,class:"snow","clip-path":"url(#ridge)"},g)});
+layer(20,[92,112,120],[25,38,56],shape(ridge(385,70,64)));
+function blocks(km,day,night,base,min,max,w,gap,wins){let d="",lights="";for(let x=-20;x<1220;){const W=w*(.6+rnd()*.9),H=min+(max-min)*rnd();d+=`M${x.toFixed(0)} 560V${(base-H).toFixed(0)}h${W.toFixed(0)}V560Z`;
+ if(wins)for(let y=base-H+wins*1.4;y<556;y+=wins*2.3)for(let u=x+wins;u<x+W-wins*1.4;u+=wins*2.2)if(rnd()<.36)lights+=`M${u.toFixed(0)} ${y.toFixed(0)}h${wins}v${wins}h-${wins}Z`;x+=W+gap*rnd()}
+ return[km,day,night,d,g=>{if(lights)el("path",{d:lights,class:"lit"},g)}]}
+const far=blocks(5,[116,124,132],[22,31,45],452,14,44,34,6,0);
+far[3]+="M842 560 L848 318h12L866 560Z M892 560 L897 340h11L913 560Z";layer(...far);
+[[852,312],[901,334]].forEach(([x,y],i)=>{for(let k=0;k<3;k++){const c=el("circle",{cx:x,cy:y,r:9,class:"puff"});c.style.animationDelay=-(k*3+i*1.4)+"s"}});
+layer(...blocks(1.5,[122,116,112],[25,30,42],492,26,88,78,16,5));
+layer(...blocks(.4,[84,80,82],[16,21,31],566,40,112,150,50,9));
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgb=a=>`rgb(${a.map(Math.round)})`,ease=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+function sun(ms){const d=new Date(ms),n=(ms-Date.UTC(d.getUTCFullYear(),0,0))/864e5,dec=-.409*Math.cos(2*Math.PI*(n+10)/365.25),lt=(ms/36e5+74.59/15)%24,H=(lt-12)*Math.PI/12,f=.748;return Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(H))*57.3}
+function paint(pm,ms){const e=sun(ms),day=ease(-7,9,e),dusk=Math.exp(-(((e-1)/6)**2)),k=pm*.004;
+ const top=mix([13,24,48],[84,148,202],day),low=mix(mix([36,52,86],[203,224,236],day),[240,164,112],dusk*.75);
+ const haze=mix(mix([50,48,54],[190,178,158],day),[186,134,104],dusk*.45),s=1-Math.exp(-k*1.6);
+ stops[0].setAttribute("stop-color",rgb(mix(top,haze,s)));stops[1].setAttribute("stop-color",rgb(mix(low,haze,s)));
+ for(const l of layers){l.body.setAttribute("fill",rgb(mix(l.night,l.day,day)));l.haze.setAttribute("opacity",1-Math.exp(-(k+.006)*l.km))}
+ art.querySelectorAll(".snow").forEach(x=>x.setAttribute("fill",rgb(mix([92,112,146],[247,250,252],day))));
+ art.querySelectorAll(".lit").forEach(x=>{x.setAttribute("fill",rgb(mix([255,207,122],[52,58,68],day)));x.setAttribute("opacity",.9-.5*day)});
+ art.querySelectorAll(".puff").forEach(x=>x.setAttribute("fill",rgb(mix([88,88,98],[232,230,226],day))));
+ const b=mix(mix(top,low,.35),haze,s),lum=(.299*b[0]+.587*b[1]+.114*b[2]);$("scene").style.setProperty("--on",lum>118?"#101d29":"#fff")}
+/* Glide between hours unless the person prefers less motion. */
+let target=null,frame=0;const still=matchMedia("(prefers-reduced-motion:reduce)");
+function move(){const d=target.pm-shown.pm,t=target.ms-shown.ms;if(still.matches||Math.abs(d)<.5&&Math.abs(t)<6e4)shown={...target};else shown={pm:shown.pm+d*.16,ms:shown.ms+t*.16};paint(shown.pm,shown.ms);frame=shown.pm===target.pm&&shown.ms===target.ms?0:requestAnimationFrame(move)}
+function look(pm,ms){target={pm,ms};if(!shown)shown={...target};if(!frame)frame=requestAnimationFrame(move)}
+
+function select(i){if(!data)return;at=Math.max(0,Math.min(data.hours.length-1,i));const t=T[lang],x=data.hours[at],v=Math.round(x.pm25),r=$("hour");
+ r.value=at;const text=`${when(x.time)}, ${v} ${t.unit}, ${t.cat[level(x.pm25)]}`;r.setAttribute("aria-valuetext",text);
+ /* Contrast left on foothills 20 km away; 2% is the usual limit of sight. */
+ const c=Math.exp(-.004*x.pm25*20);$("see").textContent=lifted?t.lift:t.see[c>.1?0:c>.02?1:2];
+ if(lifted)$("read").textContent=t.clean+".";else $("read").replaceChildren(Object.assign(document.createElement("b"),{textContent:when(x.time)}),` ${v} ${t.unit}. ${t.cat[level(x.pm25)]}`);
+ [...$("bars").children].forEach((b,n)=>b.classList.toggle("on",n===at));look(lifted?3:x.pm25,+new Date(x.time))}
+function halt(){clearInterval(timer);timer=0;$("play").textContent=T[lang].play}
+function suggest(){const t=T[lang],h=data.hours,soon=Date.now();let best=null,worst=0;
+ for(let i=0;i+hours<=h.length;i++){const w=h.slice(i,i+hours),a=new Date(w[0].time),s=+parts(a).hour;if(+a<soon||s<7||s+hours>22)continue;const m=w.reduce((q,x)=>q+x.pm25,0)/hours;if(!best||m<best.m)best={i,m};worst=Math.max(worst,m)}
+ plan=best;$("go").hidden=!best;$("gain").textContent=$("bad").textContent="";if(!best){$("win").textContent=t.noPlan;return}
+ const a=h[best.i].time,p=Math.round((1-best.m/worst)*100);$("win").textContent=t.best(when(a),clock(+new Date(a)+hours*36e5));
+ $("gain").textContent=[t.avgIs(Math.round(best.m)),p>=5?t.less(p):""].join(" ").trim();$("bad").textContent=level(best.m)>=3?t.stillBad:level(best.m)===2?t.adv[2]:""}
+function draw(){const t=T[lang];document.documentElement.lang=lang;document.title=`${t.title}: PM2.5`;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+ $("hour").setAttribute("aria-label",t.hourLabel);$("play").textContent=timer?t.stop:t.play;$("clear").textContent=lifted?t.back:t.clear;$("clear").setAttribute("aria-pressed",lifted);
+ $("pick").replaceChildren(...[1,2,3].map(n=>{const l=document.createElement("label"),i=Object.assign(document.createElement("input"),{type:"radio",name:"len",checked:n===hours,onchange(){hours=n;if(data)suggest()}}),s=document.createElement("span");s.textContent=t.h(n);l.append(i,s);return l}));
+ if(!data){$("play").disabled=$("clear").disabled=true;if(failed){$("see").textContent=t.title;$("alert").textContent=t.fail}return}
+ $("play").disabled=$("clear").disabled=$("hour").disabled=false;
+ const h=data.hours,avg=h.slice(0,24).reduce((a,x)=>a+x.pm25,0)/24,l=level(avg),top=Math.max(...h.map(x=>x.pm25));
+ const now=data.sensor&&Date.now()-new Date(data.sensor.time)<3*36e5?data.sensor.pm25_raw:null,worse=now!==null&&level(now)>Math.max(l,level(h[0].pm25));
+ const old=Date.now()-new Date(data.issued)>6*36e5;
+ $("alert").textContent=[old?t.old:"",worse?t.worse:"",data.shifted?"":t.raw].filter(Boolean).join(" ");
+ const u=v=>`${Math.round(v)} ${t.unit}`;$("avg").textContent=u(avg);$("cat").textContent=t.cat[l]+".";$("advice").textContent=t.adv[worse?level(now):l];$("now").textContent=now===null?t.none:u(now);
+ $("error").textContent=t.err(Math.round(data.typical_error));$("issued").textContent=`${t.issued}: ${when(data.issued)}.`;
+ $("bars").replaceChildren(...h.map(x=>{const b=document.createElement("i");b.style.height=x.pm25/top*100+"%";b.style.setProperty("--c",COL[level(x.pm25)]);return b}));
+ $("axis").replaceChildren(...[0,24,47].map(i=>Object.assign(document.createElement("span"),{textContent:when(h[i].time)})));select(at);suggest()}
+$("hour").oninput=e=>{halt();select(+e.target.value)};
+$("play").onclick=()=>{if(timer)return halt();if(at>=data.hours.length-1)at=-1;timer=setInterval(()=>{if(at>=data.hours.length-1)return halt();select(at+1)},300);$("play").textContent=T[lang].stop};
+$("clear").onclick=()=>{lifted=!lifted;$("clear").textContent=T[lang][lifted?"back":"clear"];$("clear").setAttribute("aria-pressed",lifted);select(at)};
+$("go").onclick=()=>{halt();lifted=false;at=plan.i;draw();scrollTo({top:0,behavior:still.matches?"auto":"smooth"})};
+$("share").onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:T[lang].title,url});else{await navigator.clipboard.writeText(url);$("share").textContent=T[lang].copied}}catch{}};
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch{}draw()});
-draw();
-fetch("forecast.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;draw()}).catch(()=>{failed=true;draw()});
+paint(60,Date.now());draw();
+fetch("forecast.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;at=Math.max(0,d.hours.findIndex(x=>new Date(x.time)>Date.now()-36e5));draw()}).catch(()=>{failed=true;draw()});
 </script></body></html>
