@@ -12,7 +12,7 @@ import requests
 
 from .live import ROOT, append
 
-PAGE = "https://ivanekeeee.github.io/bishkek-air-quality-ai/"
+PAGE = "https://ivanekeeee.github.io/bishkek-air-quality-ai/?ref=telegram"
 TZ = "Asia/Bishkek"
 LOG = ROOT / "log" / "posts.csv"
 # Plain words instead of readings: the first readers told us the numbers mean nothing to them.
