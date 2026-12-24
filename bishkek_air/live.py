@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 AIRGRADIENT = "https://api.airgradient.com/public/api/v1/world/locations/217674/measures/current"
 COMMUNITY = "https://data.sensor.community/airrohr/v1/filter/area=42.87,74.59,15"
 MIN_LIVE = 3  # sensors needed for a city median: districts differ too much for fewer
+WEATHER_COPY = ROOT / "log" / "weather.csv"
+MAX_WEATHER_AGE = pd.Timedelta(hours=12)
 WINDS = [5, 8, 12, 20]  # km/h, for the "what if the wind picked up" slider
 
 
@@ -32,6 +34,24 @@ def current_weather() -> pd.DataFrame:
     df = pd.DataFrame(r["hourly"])
     df["time"] = pd.to_datetime(df["time"], utc=True)
     return df
+
+
+def weather_or_copy(clock: pd.Timestamp, copy: Path = WEATHER_COPY) -> tuple[pd.DataFrame, pd.Timestamp]:
+    """Weather and when it was fetched. If the service is down, use our last copy for up to 12 hours."""
+    try:
+        raw = current_weather()
+    except (RuntimeError, OSError) as e:
+        if not copy.exists():
+            raise
+        raw = pd.read_csv(copy, parse_dates=["time", "fetched"])
+        fetched = raw["fetched"].iloc[0]
+        if clock - fetched > MAX_WEATHER_AGE:
+            raise
+        print("weather unavailable, using the copy from", fetched, ":", e)
+        return raw.drop(columns="fetched"), fetched
+    copy.parent.mkdir(parents=True, exist_ok=True)
+    raw.assign(fetched=clock).to_csv(copy, index=False)
+    return raw, clock
 
 
 def read_airgradient() -> list[dict]:
@@ -108,7 +128,7 @@ def main() -> None:
     clock = pd.Timestamp.now(tz="UTC")
     now = clock.floor("h")
     times = pd.date_range(now - pd.Timedelta(hours=23), now + pd.Timedelta(hours=48), freq="h")
-    raw, model = current_weather(), base_model()
+    (raw, fetched), model = weather_or_copy(clock), base_model()
 
     def predict(weather: pd.DataFrame) -> pd.Series:
         wx = weather_features(weather).reindex(times).reset_index(drop=True)
@@ -140,6 +160,7 @@ def main() -> None:
     method = "base" if gap is None else "shifted"
     wx = raw.set_index("time").reindex(ahead)
     out = {"issued": now.isoformat(), "shifted": gap is not None,
+           "weather_from": fetched.isoformat(),
            "typical_error": city["test"]["all"]["scores"][method]["mae"],
            "sensors": [{**s, "time": s["time"].isoformat()} for s in sensors],
            "check": self_check(past, observed, now) if past is not None else [],

@@ -1,7 +1,7 @@
 name: forecast
 on:
   schedule:
-    - cron: "11,41 * * * *"  # twice, because GitHub drops some scheduled runs
+    - cron: "8,23,38,53 * * * *"  # often, because GitHub drops some scheduled runs
   workflow_dispatch:
   push:
     branches: [main]

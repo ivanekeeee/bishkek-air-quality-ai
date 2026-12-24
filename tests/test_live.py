@@ -49,3 +49,24 @@ def test_shift_inputs_do_not_see_past_the_issue_time():
     a, b = (r.loc[r["issue"] == cut, cols] for r in map(issue_rows, (d, changed)))
     assert len(a) == 48
     pd.testing.assert_frame_equal(a, b)
+
+
+def test_weather_copy_is_used_for_twelve_hours_only(tmp_path, monkeypatch):
+    import pytest
+
+    from bishkek_air import live
+
+    copy, start = tmp_path / "weather.csv", pd.Timestamp("2026-12-25T00:00Z")
+    fresh = pd.DataFrame({"time": pd.date_range(start, periods=3, freq="h"), "wind_speed_10m": [1.0, 2.0, 3.0]})
+    monkeypatch.setattr(live, "current_weather", lambda: fresh)
+    live.weather_or_copy(start, copy)
+
+    def down():
+        raise RuntimeError("gave up")
+
+    monkeypatch.setattr(live, "current_weather", down)
+    raw, fetched = live.weather_or_copy(start + pd.Timedelta(hours=11), copy)
+    pd.testing.assert_frame_equal(raw, fresh, check_dtype=False)
+    assert fetched == start
+    with pytest.raises(RuntimeError):
+        live.weather_or_copy(start + pd.Timedelta(hours=13), copy)
