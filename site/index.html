@@ -26,6 +26,7 @@ button{font:inherit;cursor:pointer}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .over{position:relative;max-width:1080px;margin:auto;padding:16px 20px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+.top .tab{margin-right:auto;min-height:44px;display:grid;place-items:center;padding:0 8px;font-weight:600}
 .top button{min-width:44px;min-height:44px;border:0;background:none;color:inherit;border-radius:6px}
 .top button[aria-pressed=true]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px;font-weight:700}
 h1{font-size:clamp(2.1rem,6.4vw,4.4rem);line-height:1.02;letter-spacing:-.025em;font-weight:750;margin:3vh 0 10px;max-width:13ch;text-wrap:balance}
@@ -94,7 +95,7 @@ a{color:inherit;text-underline-offset:3px}
 <header class="scene" id="scene">
 <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="art"></svg>
 <div class="over">
-<div class="top"><span data-t="title"></span><nav aria-label="Language"><button data-l="ru">RU</button><button data-l="ky">KG</button><button data-l="en">EN</button></nav></div>
+<div class="top"><span data-t="title"></span><a class="tab" href="svet/" data-t="kPower"></a><nav aria-label="Language"><button data-l="ru">RU</button><button data-l="ky">KG</button><button data-l="en">EN</button></nav></div>
 <h1 id="see">…</h1><p class="read" id="read"></p><p class="read" id="wx"></p>
 </div>
 </header>
@@ -108,7 +109,7 @@ a{color:inherit;text-underline-offset:3px}
 <section class="out"><h2 data-t="goTitle"></h2>
 <fieldset><legend data-t="whoAsk"></legend><div class="pick" id="who"></div></fieldset>
 <div aria-live="polite"><p id="verdict"></p>
-<dl class="facts" id="facts"><dt data-t="kAir"></dt><dd id="fAir"></dd><dt data-t="kCold"></dt><dd id="fCold"></dd><dt data-t="kRoad"></dt><dd><span id="fRoad"></span> <a href="https://2gis.kg/bishkek" data-t="jamLink"></a></dd><dt data-t="kPower"></dt><dd><span data-t="powerTip"></span> <a href="https://economist.kg/otklyucheniya-elektrichestva/" data-t="powerLink"></a></dd></dl></div>
+<dl class="facts" id="facts"><dt data-t="kAir"></dt><dd id="fAir"></dd><dt data-t="kCold"></dt><dd id="fCold"></dd><dt data-t="kRoad"></dt><dd><span id="fRoad"></span> <a href="https://2gis.kg/bishkek" data-t="jamLink"></a></dd><dt data-t="kPower"></dt><dd><span data-t="powerTip"></span> <a href="svet/" data-t="powerLink"></a></dd></dl></div>
 <div class="row"><button class="go" id="copy" data-t="copy"></button><button class="alt" id="install" data-t="install"></button></div>
 <p style="margin:14px 0 0"><a href="https://t.me/bishkek_vozduh" data-goatcounter-click="telegram" data-t="channel"></a></p><p id="installHow" role="status" style="margin-top:10px"></p><p class="soft" data-t="saved"></p><p class="soft" data-t="rule"></p></section>
 <p class="alert" id="alert" role="status"></p>

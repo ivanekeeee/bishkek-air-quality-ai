@@ -114,8 +114,8 @@ runs would follow each other without a pause.
 
 To send morning and evening summaries to a Telegram channel, add the repository secret
 `TELEGRAM_TOKEN` and set `TELEGRAM_CHAT` in the workflow. Without the token nothing is sent.
-`bishkek_air/power.py` also posts the next day's planned power cuts, with a link to the list at
-kaktus.media.
+`bishkek_air/power.py` keeps the planned power cuts published by kaktus.media in `site/power.json`
+for the page `site/svet/`, where people look up their street, and posts the next day's list.
 
 ## Related work
 
@@ -134,7 +134,7 @@ PM2.5: US Department of State / AirNow and Clarity sensors through
 [OpenAQ](https://openaq.org); live sensors from
 [AirGradient](https://www.airgradient.com) and [Sensor.Community](https://sensor.community).
 Weather and CAMS: [Open-Meteo](https://open-meteo.com) and Copernicus.
-Data stays under its original licences. Code: MIT. Built with help from Claude.
+Data stays under its original licences. Code: MIT.
 
 ## Кратко по-русски
 

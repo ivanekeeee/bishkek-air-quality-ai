@@ -1,22 +1,25 @@
-"""Post tomorrow's planned power cuts in Bishkek to the Telegram channel, once for each day.
+"""Planned power cuts in Bishkek: site/power.json for the page, and one Telegram post for each day.
 
-The list is published by kaktus.media from the power company's notices; the post links to it.
+The list is published by kaktus.media from the power company's notices; the page links to it.
 """
 from __future__ import annotations
 
 import html
+import json
 import re
 
 import pandas as pd
 import requests
 
-from .post import TZ, posted, send
+from .live import ROOT
+from .post import PAGE, TZ, posted, send
 
 HOME = "https://kaktus.media/"
 MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября",
           "октября", "ноября", "декабря"]
 SLUGS = ["ianvaria", "fevralia", "marta", "aprelia", "maia", "iunia", "iulia", "avgysta", "sentiabria",
          "oktiabria", "noiabria", "dekabria"]
+FILE = ROOT / "site" / "power.json"
 LIMIT = 3000  # Telegram allows 4096 characters
 
 
@@ -28,7 +31,7 @@ def link(page: str, day: pd.Timestamp) -> str | None:
 
 
 def cuts(page: str, day: pd.Timestamp) -> dict[str, list[str]]:
-    """Hours -> places in the city. Villages around it stay behind the link."""
+    """Hours -> places, villages around the city included."""
     title = rf"<h2[^>]*>\s*{day.day} {MONTHS[day.month - 1]}\b.*?</h2>(.*?)(?:<h2|$)"
     section = re.search(title, page, re.DOTALL)
     out: dict[str, list[str]] = {}
@@ -39,22 +42,26 @@ def cuts(page: str, day: pd.Timestamp) -> dict[str, list[str]]:
         if bold:
             clock = re.fullmatch(r"(\d\d:\d\d)\s*[-–—]\s*(\d\d:\d\d)", text)
             hours = f"{clock[1]} до {clock[2]}" if clock else None
-        elif hours and text and not text.startswith("с. "):
+        elif hours and text:
             out.setdefault(hours, []).append(re.sub(r"^ул\. ([^,]+), (?=\d)", r"\1 ", text))
     return dict(sorted(out.items()))
 
 
-def message(found: dict[str, list[str]], url: str, tomorrow: bool) -> str:
+def message(found: dict[str, list[str]], tomorrow: bool) -> str:
     when = "завтра" if tomorrow else "сегодня"
     lines = [f"Бишкек, {when} опять будут отключать свет! Проверьте свою улицу", ""]
     for hours, places in found.items():
-        line = f"{hours} {', '.join(places)}"
+        city = [p for p in places if not p.startswith("с. ")]  # villages are on the page
+        if not city:
+            continue
+        line = f"{hours} {', '.join(city)}"
         if len("\n".join(lines)) + len(line) > LIMIT:
-            lines.append("И еще много улиц, смотрите по ссылке")
+            lines.append("И еще много улиц, смотрите на сайте")
             break
         lines.append(line)
     lines += ["", "Зарядите телефон и налейте чай в термос заранее ❤️", "",
-              f"Весь список вместе с селами: {url}"]
+              f"Найти свою улицу, посмотреть села и куда звонить: {PAGE.replace('?', 'svet/?')}", "",
+              "Список: kaktus.media"]
     return "\n".join(lines)
 
 
@@ -77,18 +84,36 @@ def read(url: str) -> str:
     return r.text
 
 
+def collect(now: pd.Timestamp, old: list[dict]) -> list[dict]:
+    """Lists for today and tomorrow. A list read earlier stays if the front page no longer links to it."""
+    front, out = read(HOME), []
+    today = now.tz_convert(TZ).normalize()
+    for day in (today, today + pd.Timedelta(days=1)):
+        url = link(front, day)
+        found = cuts(read(url), day) if url else {}
+        if found:
+            slots = [dict(zip(("from", "to"), hours.split(" до ")), places=places) for hours, places in found.items()]
+            out.append({"date": f"{day:%Y-%m-%d}", "url": url, "slots": slots})
+        else:
+            out += [d for d in old if d["date"] == f"{day:%Y-%m-%d}"]
+    return out
+
+
 def main() -> None:
     now = pd.Timestamp.now(tz="UTC")
+    old = json.loads(FILE.read_text(encoding="utf-8"))["days"] if FILE.exists() else []
+    days = collect(now, old)
+    FILE.write_text(json.dumps({"days": days}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     day = target(posted(), now)
     if day is None:
         print("no power cut post due")
         return
-    url = link(read(HOME), day)
-    found = cuts(read(url), day) if url else {}
-    if not url or not found:
+    ready = [d for d in days if d["date"] == f"{day:%Y-%m-%d}"]
+    if not ready:
         print("no list of power cuts yet")
         return
-    send(message(found, url, day.date() > now.tz_convert(TZ).date()), f"{day:%Y-%m-%d} power")
+    found = {f"{s['from']} до {s['to']}": s["places"] for s in ready[0]["slots"]}
+    send(message(found, day.date() > now.tz_convert(TZ).date()), f"{day:%Y-%m-%d} power")
 
 
 if __name__ == "__main__":

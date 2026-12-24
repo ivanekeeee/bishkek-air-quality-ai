@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore: ["log/**", "site/forecast.json"]
+    paths-ignore: ["log/**", "site/forecast.json", "site/power.json"]
 permissions:
   contents: write
   pages: write
@@ -30,7 +30,7 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT: "@bishkek_vozduh"
         run: uv run python -m bishkek_air.post
-      - name: Tomorrow's power cuts to Telegram, if it is set up
+      - name: Power cuts for the page and, if it is set up, for Telegram
         continue-on-error: true
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -40,7 +40,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add log site/forecast.json
+          git add log site/forecast.json site/power.json
           git diff --cached --quiet || (git commit -m "Update forecast" && git pull --rebase && git push)
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

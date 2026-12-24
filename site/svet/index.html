@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Бишкек: отключат ли у вас свет?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%2317293a'/%3E%3Cpath fill='%23ffb347' d='M7 6h8v9H7zM17 17h8v9h-8z'/%3E%3C/svg%3E">
+<meta name="description" content="Введите свою улицу и узнайте, когда в Бишкеке отключат свет сегодня и завтра. Работает и без интернета.">
+<meta property="og:title" content="Отключат ли у вас свет?">
+<meta property="og:description" content="Найдите свою улицу в списках на сегодня и завтра. И проверьте, не выбьет ли свет чайник.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ivanekeeee.github.io/bishkek-air-quality-ai/svet/">
+<meta property="og:image" content="https://ivanekeeee.github.io/bishkek-air-quality-ai/svet/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#17293a">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<style>
+:root{--snow:#e9eff4;--ink:#17293a;--soft:#4c6072;--line:#c3d0db;--act:#174f7a;--actink:#fff;--lamp:#ffb347;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--snow:#17232f;--ink:#e6eef5;--soft:#a3b5c5;--line:#35495b;--act:#a9d2f2;--actink:#10202e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--snow);color:var(--ink);font:1.0625rem/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.night{background:#17293a;color:#eef4f9}
+.in{max-width:1080px;margin:auto;padding:16px 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:0 22px;font-weight:600}
+.tabs a{color:inherit;text-decoration:none;min-height:44px;display:grid;place-items:center}
+.tabs a[aria-current]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;align-items:end}
+h1{font-size:clamp(2.1rem,6vw,3.9rem);line-height:1.03;letter-spacing:-.025em;font-weight:750;margin:3vh 0 18px;max-width:12ch;text-wrap:balance}
+form label{display:block;font-weight:600;margin-bottom:8px}
+.ask{display:flex;gap:10px}
+#street{flex:1;min-width:0;min-height:54px;padding:0 16px;border:2px solid #8fa6b9;border-radius:6px;background:#fff;color:#17293a;font-size:1.15rem}
+.ask button{min-height:54px;padding:0 clamp(12px,4vw,22px);border:0;border-radius:6px;background:var(--lamp);color:#2a1a00;font-weight:700}
+#answer{min-height:7.5em;padding:18px 0 26px}
+#answer p{margin:0 0 6px;max-width:46ch}#answer .big{font-size:1.45rem;font-weight:700;line-height:1.25}
+#answer button{min-height:44px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600;margin-right:20px}
+.house{background:#0f1d2a;padding:20px 22px 0;border-radius:4px 4px 0 0;align-self:end}
+.house p{margin:0 0 14px;font-weight:600}
+.wins{list-style:none;margin:0;padding:0 0 18px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:14px 10px}
+.wins li{text-align:center;font-size:.85rem;font-variant-numeric:tabular-nums;color:#b9c9d6}
+.wins i{display:block;height:58px;background:var(--lamp);margin-bottom:4px;background-image:linear-gradient(90deg,transparent 47%,#0f1d2a 47% 53%,transparent 53%),linear-gradient(transparent 60%,#0f1d2a 60% 65%,transparent 65%);transition:background-color .35s}
+.wins .off i{background-color:#24394b}.wins .off{color:#fff;font-weight:700}
+main{max-width:1080px;margin:auto;padding:0 20px 56px}
+section{margin-top:44px}
+h2{font-size:1.6rem;line-height:1.15;letter-spacing:-.01em;margin:0 0 12px}h3{font-size:1.15rem;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:62ch}.soft{color:var(--soft);font-size:.95rem}
+a{color:inherit;text-underline-offset:3px}
+.days{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px 56px}
+.slot{display:grid;grid-template-columns:7.4em 1fr;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+.slot b{font-variant-numeric:tabular-nums}
+.load{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px 56px}
+fieldset{border:0;margin:0;padding:0}legend{padding:0 0 8px;font-weight:600}
+.things{display:flex;flex-wrap:wrap;gap:8px}
+.things label,.lim label{position:relative}.things input,.lim input{position:absolute;inset:0;opacity:0}
+.things span,.lim span{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 14px;border:2px solid var(--line);border-radius:6px;font-weight:600}
+.things small{font-weight:400;font-size:.95rem}
+.things input:checked+span,.lim input:checked+span{background:var(--act);border-color:var(--act);color:var(--actink)}
+.things input:focus-visible+span,.lim input:focus-visible+span{outline:3px solid var(--lamp);outline-offset:2px}
+.lim{display:flex;gap:8px;margin-bottom:18px}
+.bar{height:26px;border:2px solid var(--ink);border-radius:4px;overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%;width:0;background:var(--lamp);transition:width .3s}.bar.over i{background:#c8371f}
+#sum{font-size:1.45rem;font-weight:700;line-height:1.25;margin-bottom:6px}
+.calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:22px 48px;margin:0}
+.calls dt{font-weight:600}.calls dd{margin:0}.calls a{font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums;display:inline-block;min-height:44px}
+.warn{padding:14px 18px;background:#ffe2c2;color:#4a2300;font-weight:600;max-width:none}
+.end{border-top:1px solid var(--line);padding-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px 56px}
+.go{display:inline-grid;place-items:center;min-height:48px;padding:0 20px;border-radius:6px;background:var(--act);color:var(--actink);font-weight:600;text-decoration:none}
+@media(max-width:760px){.hero,.load,.end{grid-template-columns:minmax(0,1fr)}.hero{gap:0}.wins i{height:44px}.wins{gap:10px 8px}#answer{min-height:0}}
+@media(prefers-reduced-motion:reduce){.wins i,.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="night"><div class="in">
+<nav class="tabs" aria-label="Разделы"><a href="./" aria-current="page">Свет</a><a href="../">Воздух</a><a href="#teplo">Куда звонить</a></nav>
+<div class="hero"><div>
+<h1>Отключат ли у вас свет?</h1>
+<form id="find"><label for="street">Ваша улица или жилмассив</label><div class="ask"><input id="street" type="search" autocomplete="off" enterkeyhint="search" maxlength="60"><button>Найти</button></div></form>
+<div id="answer" aria-live="polite"><p>Загружаем списки…</p></div></div>
+<div class="house"><p id="houseSay">Окна гаснут в часы отключений</p><ul class="wins" id="wins" aria-hidden="true"></ul></div>
+</div></div></header>
+<main>
+<section><h2>Все отключения по часам</h2><div class="days" id="days"></div>
+<p class="soft">Это плановые работы. Аварии и отключения за превышение лимита в списки не попадают, поэтому свет может пропасть и там, где улицы в списке нет.</p>
+<p class="soft" id="source"></p></section>
+<section id="limit"><h2>Не выбьет ли свет, если включить чайник?</h2>
+<p>С 4 декабря с 7:00 до 9:00 и с 18:00 до 22:00 действует лимит: 3 кВт на всё сразу. Для квартир в многоэтажках, где греться можно только электричеством, 5 кВт. Если включить больше, счётчик отключит свет, а когда лишнее выключите, вернёт его сам. <a href="https://24.kg/article/v-kyrgyzstane-ogranichat-potreblenie-elektrichestva-v-chasy-pik-do-3-kilovatt">Подробнее на 24.kg</a></p>
+<div class="load"><div><fieldset class="lim" id="lim"><legend>Ваш лимит</legend></fieldset><fieldset><legend>Что включено одновременно</legend><div class="things" id="things"></div></fieldset></div>
+<div aria-live="polite"><p id="sum"></p><div class="bar" id="bar" aria-hidden="true"><i></i></div><p id="tip"></p><p class="soft">Мощность примерная. Точная написана на наклейке прибора.</p></div></div></section>
+<section id="teplo"><h2>Куда звонить</h2><dl class="calls"><div><dt>Нет света</dt><dd><a href="tel:105">105</a><br>энергокомпания, круглосуточно, бесплатно</dd></div><div><dt>Холодно, дом на центральном отоплении</dt><dd><a href="tel:1980">1980</a><br>Бишкектеплосеть, по будням с 7:30 до 19:00</dd></div><div><dt>Холодно, дом от котельной</dt><dd><a href="tel:+996312212906">0312 21 29 06</a><br>Бишкектеплоэнерго, круглосуточно</dd></div><div><dt>Пахнет газом</dt><dd><a href="tel:104">104</a><br>сначала откройте окна и выйдите, звоните с улицы</dd></div><div><dt>Плохо человеку</dt><dd><a href="tel:103">103</a><br>скорая помощь</dd></div><div><dt>Опасность, пожар, спасатели</dt><dd><a href="tel:112">112</a><br>единый номер МЧС</dd></div></dl></section>
+<section><h2>Пока света нет</h2>
+<p class="warn">Не грейтесь мангалом, углём или генератором в помещении и не закрывайте вентиляцию. Угарный газ не пахнет, им можно отравиться насмерть. Если заболела голова, тошнит или накрыла слабость, сразу выходите на воздух и звоните 103.</p>
+<p>Выключите из розеток обогреватель, утюг и плиту: когда свет дадут, они не включатся все сразу. Холодильник лишний раз не открывайте, так он дольше держит холод.</p></section>
+<section class="end"><div><h2>А воздух сегодня?</h2><p id="air">Смог, мороз и лучшее время для прогулки на 48 часов вперёд.</p><a class="go" href="../">Посмотреть воздух</a></div>
+<div><h2>Узнавать заранее</h2><p>Каждый вечер присылаем в Telegram, где завтра отключат свет и можно ли будет гулять.</p><a class="go" href="https://t.me/bishkek_vozduh" data-goatcounter-click="telegram-svet">Открыть канал</a></div>
+<p class="soft">Ваша улица хранится только на этом устройстве. Посещения считаем через GoatCounter, без cookie. Страница открывается и без интернета, если зайти на неё хотя бы раз.</p></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),HOURS=[...Array(16)].map((_,i)=>i+7);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch{}}};
+const dayKey=add=>new Date(Date.now()+add*864e5).toLocaleDateString("sv",{timeZone:"Asia/Bishkek"});
+const plain=s=>s.toLowerCase().replace(/ё/g,"е").replace(/ө/g,"о").replace(/ү/g,"у").replace(/ң/g,"н").replace(/["«»“”.,()]/g," ").replace(/\s+/g," ").trim();
+const FILLER=/^(ул|улица|улицы|пер|переулок|пр|пр-т|проспект|бульвар|бул|мкр|микрорайон|жилмассив|ж\/м|дом|д|с|село|город|бишкек)$/;
+let days=[],failed=false;
+/* Every word of the request must begin a word of the place. House numbers are ignored when there is a name; a bare number means a microdistrict. */
+function hit(place,ask){const p=" "+plain(place).replace(/-/g," "),w=plain(ask).replace(/-/g," ").split(" ").filter(x=>x&&!FILLER.test(x)),names=w.filter(x=>!/^\d/.test(x)&&x.length>1);
+ if(names.length)return names.every(x=>p.includes(" "+x));return w.length>0&&/ (мкр|микрорайон)/.test(p)&&w.every(x=>(p+" ").includes(" "+x+" "))}
+const label=d=>d.date===dayKey(0)?"Сегодня":"Завтра";
+const over=(h,slot)=>{const n=t=>+t.slice(0,2)+t.slice(3)/60;return n(slot.from)<h+1&&n(slot.to)>h};
+function windows(slots,say){$("houseSay").textContent=say;$("wins").replaceChildren(...HOURS.map(h=>{const li=el("li",null,slots.some(s=>over(h,s))?"off":"");li.append(el("i"),String(h));return li}))}
+function answer(){const ask=$("street").value.trim(),box=$("answer");
+ if(failed)return box.replaceChildren(el("p","Не удалось загрузить списки. Проверьте интернет и откройте страницу ещё раз."));
+ if(!days.length){windows([],"Списков пока нет");return box.replaceChildren(el("p","Списков на сегодня и завтра пока нет. Обычно они выходят накануне."))}
+ if(!ask){const d=days[0];windows(d.slots,`${label(d)} свет отключают в эти часы`);return box.replaceChildren(el("p","Введите улицу, и окна справа покажут ваши часы. В следующий раз вводить не придётся."))}
+ const found=days.map(d=>({d,slots:d.slots.map(s=>({...s,places:s.places.filter(p=>hit(p,ask))})).filter(s=>s.places.length)})).filter(x=>x.slots.length);
+ const out=[];
+ if(!found.length){out.push(el("p","В списках вашей улицы нет","big"),el("p",days.length>1?"Проверили сегодня и завтра. Аварийное отключение всё равно возможно, так что телефон лучше зарядить.":`Проверили список: ${label(days[0]).toLowerCase()}. На другой день списка пока нет.`));windows([],"По плану свет у вас есть")}
+ else{for(const {d,slots} of found)for(const s of slots){out.push(el("p",`${label(d)} с ${s.from} до ${s.to}`,"big"),el("p",s.places.join("; ")))}
+  windows(found[0].slots,`${label(found[0].d)}, ваша улица`);
+  const share=el("button","Отправить соседям");share.type="button";share.onclick=async()=>{const url=location.origin+location.pathname+"#"+encodeURIComponent(ask),text=found.flatMap(({d,slots})=>slots.map(s=>`${label(d)} с ${s.from} до ${s.to} отключат свет: ${s.places.join(", ")}`)).join("\n");
+   try{if(navigator.share)await navigator.share({text,url});else{await navigator.clipboard.writeText(text+"\n"+url);share.textContent="Скопировано"}}catch{}};out.push(share)}
+ const forget=el("button","Забыть улицу");forget.type="button";forget.onclick=()=>{$("street").value="";store.set("street","");answer();$("street").focus()};out.push(forget);
+ box.replaceChildren(...out)}
+function lists(){$("days").replaceChildren(...days.map(d=>{const box=el("div"),date=new Date(d.date+"T12:00:00+06:00").toLocaleDateString("ru",{day:"numeric",month:"long",timeZone:"Asia/Bishkek"});box.append(el("h3",`${label(d)}, ${date}`));for(const s of d.slots){const row=el("div",null,"slot");row.append(el("b",`${s.from}–${s.to}`),el("span",s.places.join("; ")));box.append(row)}return box}));
+ if(!days.length)$("days").append(el("p",failed?"Списки не загрузились.":"Списков пока нет."));
+ if(days.length){const a=el("a","kaktus.media");a.href=days.at(-1).url;$("source").replaceChildren("Списки энергокомпании публикует ",a,".")}}
+$("find").onsubmit=e=>{e.preventDefault();store.set("street",$("street").value.trim());answer();$("street").blur()};
+$("street").oninput=()=>{const v=$("street").value.trim();if(!v||v.length>2)answer()};
+const THINGS=[["Чайник",2,"чайник"],["Обогреватель",1.5,"обогреватель"],["Электроплита",2,"плита"],["Стиральная машина",2,"стиральная машина"],["Микроволновка",1.2,"микроволновка"],["Утюг",2,"утюг"],["Бойлер",2,"бойлер"],["Фен",1.5,"фен"],["Пылесос",1.5,"пылесос"],["Холодильник",0.2,"холодильник"],["Телевизор",0.1,"телевизор"],["Свет и роутер",0.1,"свет"]];
+const on=new Set([0,1]);let limit=3;const kw=v=>v.toLocaleString("ru",{maximumFractionDigits:1});
+function load(){const sum=[...on].reduce((a,i)=>a+THINGS[i][1],0),rest=limit-sum;$("sum").textContent=rest>=0?`${kw(sum)} кВт, хватит`:`${kw(sum)} кВт, выбьет!`;$("bar").className="bar"+(rest<0?" over":"");$("bar").firstChild.style.width=Math.min(100,sum/limit*100)+"%";
+ const big=[...on].sort((a,b)=>THINGS[b][1]-THINGS[a][1])[0];$("tip").textContent=rest>=0?`Остаётся ещё ${kw(rest)} кВт.`:`Лишние ${kw(-rest)} кВт. Больше всего берёт ${THINGS[big][2]}, включайте его отдельно.`}
+$("things").append(...THINGS.map((t,i)=>{const l=el("label"),b=el("input"),s=el("span",t[0]);b.type="checkbox";b.checked=on.has(i);b.onchange=()=>{b.checked?on.add(i):on.delete(i);load()};s.append(el("small",kw(t[1])));l.append(b,s);return l}));
+$("lim").append(...[3,5].map(n=>{const l=el("label"),b=el("input");b.type="radio";b.name="lim";b.checked=n===limit;b.onchange=()=>{limit=n;load()};l.append(b,el("span",n+" кВт"));return l}));load();
+let start="";try{start=decodeURIComponent(location.hash.slice(1))}catch{}if(["teplo","limit"].includes(start))start="";
+$("street").value=(start||store.get("street")||"").slice(0,60);windows([],"Окна гаснут в часы отключений");
+fetch("../power.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{const near=[dayKey(0),dayKey(1)];days=d.days.filter(x=>near.includes(x.date)).sort((a,b)=>a.date<b.date?-1:1)}).catch(()=>{failed=true}).then(()=>{answer();lists()});
+fetch("../forecast.json").then(r=>r.json()).then(d=>{const h=d.hours.find(x=>new Date(x.time)>Date.now()-36e5);if(!h)return;const v=h.pm25;$("air").textContent=(v<=35.4?"По прогнозу сейчас дышать можно.":v<=55.4?"По прогнозу воздух сейчас так себе.":v<=125.4?"По прогнозу сейчас смог, без дела на улице лучше не задерживаться.":"По прогнозу сейчас сильный смог, детей и пожилых лучше оставить дома.")+" Когда станет легче, видно по часам."}).catch(()=>{});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("../sw.js",{scope:"../"}).catch(()=>{});
+</script>
+<script data-goatcounter="https://bishkek-vozduh.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script></body></html>
