@@ -3,26 +3,40 @@ import pandas as pd
 import pytest
 
 from bishkek_air.city import issue_rows, shift
-from bishkek_air.live import recent_gap
+from bishkek_air.live import city_median, recent_gap, self_check
 
 NOW = pd.Timestamp("2026-01-02 12:00", tz="UTC")
 HOURS = pd.date_range(end=NOW, periods=24, freq="h")
 BASE = pd.Series(50.0, index=HOURS)
 
 
-def readings(times, value):
-    return pd.DataFrame({"time": [t.isoformat() for t in times], "pm25_raw": value})
+def log(times, values):
+    return pd.DataFrame([(t.isoformat(), i, v) for t in times for i, v in enumerate(values)],
+                        columns=["time", "id", "pm25"])
+
+
+def test_city_median_needs_several_districts():
+    assert city_median(log(HOURS, [30.0, 700.0])).empty
+    assert (city_median(log(HOURS, [30.0, 270.0, 700.0])) == 270).all()
 
 
 def test_too_few_or_old_readings_give_no_shift():
-    assert recent_gap(readings(HOURS[-11:], 200.0), BASE, NOW) is None
-    assert recent_gap(readings(HOURS - pd.Timedelta(days=2), 200.0), BASE, NOW) is None
+    level = pd.Series(200.0, index=HOURS)
+    assert recent_gap(level[-11:], BASE, NOW) is None
+    assert recent_gap(level.shift(freq="-2D"), BASE, NOW) is None
 
 
 def test_carrying_the_whole_gap_reaches_the_measured_level():
-    gap = recent_gap(readings(HOURS, 200.0), BASE, NOW)
+    gap = recent_gap(pd.Series(200.0, index=HOURS), BASE, NOW)
     out = shift([50.0, 50.0], gap, [1, 30], {"day1": 1.0, "day2": 0.0})
     assert out == pytest.approx([200.0, 50.0])
+
+
+def test_self_check_uses_the_latest_forecast_made_before_the_hour():
+    t = HOURS[-1]
+    f = pd.DataFrame({"issued": [HOURS[0], HOURS[6]], "time": [t, t], "pm25": [10.0, 80.0]})
+    f = f.astype({"issued": str, "time": str})
+    assert self_check(f, pd.Series(90.0, index=HOURS), NOW) == [{"time": t.isoformat(), "said": 80.0, "seen": 90.0}]
 
 
 def test_shift_inputs_do_not_see_past_the_issue_time():

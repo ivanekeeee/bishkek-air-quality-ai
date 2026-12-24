@@ -55,10 +55,27 @@ fieldset{border:0;padding:0;margin:0 0 18px}legend{padding:0 0 8px}
 .side>div+div{margin-top:24px}
 .foot{border-top:1px solid var(--line);margin-top:40px;padding-top:24px}
 a{color:inherit;text-underline-offset:3px}
+.what{display:grid;grid-template-columns:auto minmax(160px,280px) 1fr;gap:6px 18px;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid rgba(128,150,170,.45)}
+.what label{font-weight:600}.what input{width:100%;height:44px;accent-color:#ffb347}.what p{margin:0;font-size:.95rem;max-width:none}
+#gust{grid-column:1/-1}#gust:empty{display:none}#bars i{transition:height .35s}
+.cut{margin-top:44px}
+#town{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;height:300px;margin:18px 0 14px;align-items:end}
+#town svg{position:absolute;inset:0;width:100%;height:100%}#town svg path{fill:var(--line)}
+#town button{position:relative;height:100%;padding:0;border:0;background:none;color:inherit;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-weight:700;font-variant-numeric:tabular-nums}
+#town button i{display:block;width:62%;max-width:74px;border-radius:4px 4px 0 0;background:var(--c);margin-top:4px;transition:height .5s}
+#town button[aria-pressed=true] i{box-shadow:0 0 0 3px var(--snow),0 0 0 6px var(--act)}
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}.row p{margin:0}
+.alt{min-height:48px;padding:0 18px;border:2px solid var(--act);border-radius:6px;background:none;color:inherit;font-weight:600}.alt:disabled,.alt[hidden]{opacity:.5}
+#here{min-height:3.2em;margin:10px 0}
+#proof{width:100%;height:150px;display:block;overflow:visible}#proof path{fill:none;stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.key span::before{content:"";display:inline-block;width:18px;height:4px;margin-right:7px;vertical-align:middle;background:var(--k)}.key span{margin-right:18px}
+.car{animation:drive var(--t) linear infinite}@keyframes drive{from{transform:translateX(var(--a))}to{transform:translateX(var(--b))}}
+.flake{animation:fall var(--t) linear infinite}@keyframes fall{from{transform:translate(0,-20px)}to{transform:translate(-50px,590px)}}
+@media(max-width:720px){.what{grid-template-columns:1fr 1fr}.what label{grid-column:1/-1}}
 @media(max-width:720px){.cols{grid-template-columns:1fr}.scene{height:58vh}}
-@media(prefers-reduced-motion:reduce){.puff{display:none}}
-.puff{animation:puff 9s linear infinite;transform-box:fill-box;transform-origin:center}
-@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.55}to{transform:translate(70px,-46px) scale(2.3);opacity:0}}
+@media(prefers-reduced-motion:reduce){.puff,.car,.flake{display:none}#bars i,#town i{transition:none}}
+.puff{animation:puff 8s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes puff{from{transform:translate(0,0) scale(.5);opacity:.55}to{transform:translate(var(--dx,14px),-58px) scale(2.4);opacity:0}}
 </style>
 </head>
 <body>
@@ -66,16 +83,21 @@ a{color:inherit;text-underline-offset:3px}
 <svg viewBox="0 0 1200 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true" id="art"></svg>
 <div class="over">
 <div class="top"><span data-t="title"></span><nav aria-label="Language"><button data-l="ru">RU</button><button data-l="ky">KG</button><button data-l="en">EN</button></nav></div>
-<h1 id="see">…</h1><p class="read" id="read"></p>
+<h1 id="see">…</h1><p class="read" id="read"></p><p class="read" id="wx"></p>
 </div>
 </header>
 <section class="time"><div>
 <div class="track"><div id="bars" aria-hidden="true"></div><input type="range" id="hour" min="0" max="47" value="0" disabled></div>
 <div class="axis" id="axis"></div>
 <div class="acts"><button id="play"></button><button id="clear" aria-pressed="false"></button><p id="hint" data-t="drag"></p></div>
+<div class="what"><label for="wind" data-t="wind"></label><input type="range" id="wind" min="0" max="4" value="0" disabled><output id="windIs" for="wind"></output><p id="gust" aria-live="polite"></p></div>
 </div></section>
 <main>
 <p class="alert" id="alert" role="status"></p>
+<section class="cut"><h2 data-t="cut"></h2><p data-t="cutIntro"></p><p id="split" style="font-weight:600"></p>
+<div id="town"></div><div id="here" aria-live="polite"></div>
+<div class="row"><button class="go" id="placeShow" data-t="showPlace" hidden></button><button class="alt" id="near" data-t="near"></button><p class="soft" data-t="priv"></p></div>
+<p class="soft" style="margin-top:14px" data-t="cutNote"></p></section>
 <div class="cols">
 <section><h2 data-t="plan"></h2>
 <fieldset><legend data-t="howLong"></legend><div class="pick" id="pick"></div></fieldset>
@@ -83,48 +105,63 @@ a{color:inherit;text-underline-offset:3px}
 <button class="go" id="go" data-t="show" hidden></button><p class="soft" style="margin-top:12px" data-t="range"></p></section>
 <section class="side">
 <div><h3 data-t="day"></h3><div class="num" id="avg">…</div><p id="cat"></p><p id="advice"></p></div>
-<div><h3 data-t="sensor"></h3><div class="num" id="now">…</div><p class="soft" data-t="sensorNote"></p></div>
+<div><h3 data-t="look"></h3><p id="lookAsk"></p><div class="pick" id="lookBtn"></div><p id="lookSay" aria-live="polite" style="margin-top:10px"></p></div>
 </section></div>
-<div class="cols foot">
+<div class="cols foot"><section><h2 data-t="check"></h2><p id="proofSay"></p><svg id="proof" viewBox="0 0 600 150" preserveAspectRatio="none" aria-hidden="true" hidden></svg><p class="key" id="key" hidden><span style="--k:var(--act)" data-t="said"></span><span style="--k:#e8710a" data-t="seen"></span></p></section>
 <section><h2 data-t="why"></h2><p data-t="whyText"></p><p><a href="https://www.unep.org/news-and-stories/press-release/ditch-coal-homes-tackle-air-pollution-bishkek-un-report" data-t="whyLink"></a></p><button class="go" id="share" data-t="share"></button></section>
-<section><h2 data-t="limits"></h2><p data-t="limitsText"></p><p id="error"></p><p class="soft" data-t="drawn"></p><p class="soft"><span id="issued"></span> <span data-t="sources"></span> <a href="https://github.com/ivanekeeee/bishkek-air-quality-ai">GitHub</a></p></section>
+<section style="grid-column:1/-1"><h2 data-t="limits"></h2><p data-t="limitsText"></p><p id="error"></p><p class="soft" data-t="drawn"></p><p class="soft"><span id="issued"></span> <span data-t="sources"></span> <a href="https://github.com/ivanekeeee/bishkek-air-quality-ai">GitHub</a></p></section>
 </div>
 </main>
 <script>
 const T={
-ru:{see:["Горы видно","Горы едва видно","Гор не видно"],drag:"Ведите по часам, чтобы увидеть воздух этого часа",hourLabel:"Час прогноза",play:"Прожить 48 часов",stop:"Остановить",clear:"Убрать смог",back:"Вернуть смог",lift:"Если бы не смог",clean:"Так город выглядел бы в чистом воздухе",
+ru:{worse:"Датчики сейчас показывают воздух хуже прогноза. Ориентируйтесь на датчики.",raw:"Прогноз пока не подстроен под датчики: накоплено мало показаний. Он может сильно занижать смог.",limitsText:"Прогноз строится по погоде и показаниям нескольких датчиков, один на весь город. Он не видит внезапных выбросов и не заменяет официальные предупреждения и советы врача.",sources:"Данные: OpenAQ, AirNow, Open-Meteo, AirGradient, Sensor.Community.",
+wx:(c,w)=>`${c} °C, ветер ${w} км/ч`,wind:"Что, если подует ветер?",windOff:"Как в прогнозе",windOn:w=>`Не слабее ${w} км/ч`,windRead:w=>`Если ветер не слабее ${w} км/ч.`,windGain:(a,b)=>`Среднее за 48 часов: ${b} вместо ${a} мкг/м³. Это оценка модели по прошлым зимам.`,
+cut:"Город сейчас, с севера на юг",cutIntro:"Живые датчики по порядку: слева низина, справа ближе к горам. Нажмите на столбик.",split:(k,n,l)=>`Сейчас на юге, ближе к горам, воздух примерно в ${k} раз чище, чем на севере и в центре: ${l} против ${n} мкг/м³.`,even:"Сейчас большой разницы между югом и остальным городом датчики не показывают.",few:"Сейчас отвечает мало датчиков, сравнить районы нельзя.",
+north:"к северу",south:"к югу",east:"к востоку",west:"к западу",from:(k,d)=>`${k} км ${d} от площади Ала-Тоо`,alt:m=>`около ${m} м над морем`,ago:n=>`${n} мин назад`,near:"Найти датчик рядом со мной",nearIs:k=>`Ближайший к вам датчик, до него ${k} км.`,nearFar:"Рядом с вами нет датчика.",nearNo:"Не удалось узнать место. Выберите столбик сами.",priv:"Ваше место никуда не отправляется.",showPlace:"Показать этот воздух на панораме",placeNow:"Сейчас у датчика",cutNote:"Это сырые показания недорогих датчиков, без поправки. При сильном смоге и высокой влажности они могут заметно ошибаться.",
+look:"Посмотрите в окно",lookAsk:"Видно ли вам горы прямо сейчас?",lookBtn:["Вижу","Едва","Не вижу"],lookDark:t=>`Сейчас темно, гор не разглядеть. Загляните после ${t}.`,lookYes:"Совпало с прогнозом.",lookNo:p=>`Не совпало, по прогнозу: «${p}». Могут мешать туман, облака или дома, либо ошибся прогноз.`,lookSum:(a,b)=>`Ваши проверки: совпало ${a} из ${b}. Они хранятся только на этом устройстве.`,
+check:"Проверяем себя",checkWait:n=>`Сравниваем опубликованный прогноз с датчиками. Собрано часов: ${n}, график появится, когда их будет 6.`,checkErr:(e,n)=>`За последние ${n} ч прогноз ошибался в среднем на ${e} мкг/м³.`,said:"Прогноз",seen:"Датчики",see:["Горы видно","Горы едва видно","Гор не видно"],drag:"Ведите по часам, чтобы увидеть воздух этого часа",hourLabel:"Час прогноза",play:"Прожить 48 часов",stop:"Остановить",clear:"Убрать смог",back:"Вернуть смог",lift:"Если бы не смог",clean:"Так город выглядел бы в чистом воздухе",
 drawn:"Панорама нарисована по прогнозу PM2.5: чем грязнее воздух, тем ближе граница видимости. Это не камера, туман и влажность не учтены.",plan:"Когда лучше выйти?",howLong:"Сколько вы будете на улице",h:n=>n+" ч",
 best:(a,b)=>`Чище всего с ${a} до ${b}`,less:p=>`За это время вы вдохнёте примерно на ${p}% меньше PM2.5, чем в самые грязные часы.`,avgIs:v=>`В среднем около ${v} мкг/м³.`,stillBad:"Даже это время вредное. Если выход можно отложить, лучше отложить.",show:"Показать на панораме",noPlan:"Для этого не хватает часов прогноза.",range:"Смотрим только время с 7:00 до 22:00.",
-why:"Откуда смог",whyText:"По данным ООН, главный источник загрязнения в Бишкеке — отопление домов углём. В безветренный мороз дым остаётся над городом.",whyLink:"Отчёт UNEP и UNDP",share:"Поделиться",copied:"Ссылка скопирована",day:"Среднее за 24 часа",title:"Воздух Бишкека",next:"Прогноз: среднее за 24 часа",unit:"мкг/м³ PM2.5",chart:"Следующие 48 часов",sensor:"Датчик «1000 мелочей» сейчас",
-sensorNote:"Сырое показание одного недорогого датчика AirGradient, без поправки. При сильном смоге и высокой влажности такие датчики могут заметно ошибаться.",
-limits:"Это эксперимент",limitsText:"Прогноз строится по погоде и показаниям одного датчика и не видит внезапных выбросов. Он не заменяет официальные предупреждения и советы врача.",
-sources:"Данные: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"нет данных",issued:"Прогноз выпущен",worse:"Датчик сейчас показывает воздух хуже прогноза. Ориентируйтесь на показания датчика.",raw:"Прогноз пока не подстроен под датчик: накоплено мало показаний. Он может сильно занижать смог.",err:e=>`В проверке за январь–март 2026 прогноз на отдельный час ошибался в среднем на ${e} мкг/м³ и чаще занижал смог.`,
+why:"Откуда смог",whyText:"По данным ООН, главный источник загрязнения в Бишкеке — отопление домов углём. В безветренный мороз дым остаётся над городом.",whyLink:"Отчёт UNEP и UNDP",share:"Поделиться",copied:"Ссылка скопирована",day:"Среднее за 24 часа",title:"Воздух Бишкека",next:"Прогноз: среднее за 24 часа",unit:"мкг/м³ PM2.5",chart:"Следующие 48 часов",
+
+limits:"Это эксперимент",
+none:"нет данных",issued:"Прогноз выпущен",err:e=>`В проверке за январь–март 2026 прогноз на отдельный час ошибался в среднем на ${e} мкг/м³ и чаще занижал смог.`,
 peak:(v,t)=>`Самый грязный час: ${t}, около ${v} мкг/м³.`,old:"Прогноз устарел: последнее обновление не удалось. Не полагайтесь на эти числа.",fail:"Не удалось загрузить прогноз.",
 cat:["Хорошо","Умеренно","Вредно для чувствительных групп","Вредно","Очень вредно","Опасно"],
 adv:["Обычные прогулки подходят всем.","Особо чувствительным людям стоит следить за самочувствием.","Детям, пожилым и людям с болезнями сердца и лёгких лучше сократить долгие нагрузки на улице.","Сократите долгие нагрузки на улице; чувствительным группам лучше их избегать.","Избегайте долгих нагрузок на улице; чувствительным группам лучше остаться в помещении.","По возможности оставайтесь в помещении с закрытыми окнами."]},
-ky:{see:["Тоолор көрүнүп турат","Тоолор араң көрүнөт","Тоолор көрүнбөйт"],drag:"Ошол сааттагы абаны көрүү үчүн сааттарды жылдырыңыз",hourLabel:"Болжолдун сааты",play:"48 саатты көрүү",stop:"Токтотуу",clear:"Ышты алып салуу",back:"Ышты кайтаруу",lift:"Ыш болбосо",clean:"Таза абада шаар ушундай көрүнмөк",
+ky:{worse:"Датчиктер азыр болжолдон начар абаны көрсөтүп жатат. Датчиктерге таяныңыз.",raw:"Болжол азырынча датчиктерге ылайыкталган эмес: көрсөткүчтөр аз топтолгон. Ал ышты кыйла төмөн көрсөтүшү мүмкүн.",limitsText:"Болжол аба ырайына жана бир нече датчиктин көрсөткүчүнө негизделген, ал бүт шаар үчүн бирөө. Күтүүсүз чыгарууларды көрбөйт жана расмий эскертүүлөрдү, дарыгердин кеңешин алмаштырбайт.",sources:"Маалымат: OpenAQ, AirNow, Open-Meteo, AirGradient, Sensor.Community.",
+wx:(c,w)=>`${c} °C, шамал ${w} км/саат`,wind:"Шамал болсочу?",windOff:"Болжолдогудай",windOn:w=>`Кеминде ${w} км/саат`,windRead:w=>`Шамал кеминде ${w} км/саат болсо.`,windGain:(a,b)=>`48 сааттык орточо: ${a} ордуна ${b} мкг/м³. Бул моделдин өткөн кыштар боюнча баасы.`,
+cut:"Шаар азыр, түндүктөн түштүккө",cutIntro:"Датчиктер ирети менен: солдо ойдуң, оңдо тоого жакын. Мамычаны басыңыз.",split:(k,n,l)=>`Азыр түштүктө, тоого жакын жерде, аба түндүккө жана борборго караганда болжол менен ${k} эсе таза: ${n} жана ${l} мкг/м³.`,even:"Азыр датчиктер түштүк менен калган шаардын ортосунда чоң айырма көрсөтпөйт.",few:"Азыр датчиктер аз жооп берүүдө, райондорду салыштырууга болбойт.",
+north:"түндүктө",south:"түштүктө",east:"чыгышта",west:"батышта",from:(k,d)=>`Ала-Тоо аянтынан ${k} км ${d}`,alt:m=>`деңизден болжол менен ${m} м бийик`,ago:n=>`${n} мүнөт мурун`,near:"Мага жакын датчикти табуу",nearIs:k=>`Сизге эң жакын датчик, ага чейин ${k} км.`,nearFar:"Жаныңызда датчик жок.",nearNo:"Жайгашкан жерди билүү мүмкүн болгон жок. Мамычаны өзүңүз тандаңыз.",priv:"Жайгашкан жериңиз эч жакка жөнөтүлбөйт.",showPlace:"Бул абаны панорамада көрсөтүү",placeNow:"Азыр датчиктин жанында",cutNote:"Булар арзан датчиктердин түзөтүлбөгөн көрсөткүчтөрү. Катуу ышта жана жогорку нымдуулукта алар жаңылышы мүмкүн.",
+look:"Терезеден караңыз",lookAsk:"Азыр сизге тоолор көрүнүп турабы?",lookBtn:["Көрүнөт","Араң","Көрүнбөйт"],lookDark:t=>`Азыр караңгы, тоолорду көрүү мүмкүн эмес. ${t} кийин кириңиз.`,lookYes:"Болжолго дал келди.",lookNo:p=>`Дал келген жок, болжол боюнча: «${p}». Туман, булут же үйлөр тоскоол болушу мүмкүн, же болжол жаңылды.`,lookSum:(a,b)=>`Сиздин текшерүүлөр: ${b} ичинен ${a} дал келди. Алар ушул түзмөктө гана сакталат.`,
+check:"Өзүбүздү текшеребиз",checkWait:n=>`Жарыяланган болжолду датчиктер менен салыштырабыз. Топтолгон саат: ${n}, 6 болгондо график чыгат.`,checkErr:(e,n)=>`Акыркы ${n} саатта болжол орточо ${e} мкг/м³ жаңылган.`,said:"Болжол",seen:"Датчиктер",see:["Тоолор көрүнүп турат","Тоолор араң көрүнөт","Тоолор көрүнбөйт"],drag:"Ошол сааттагы абаны көрүү үчүн сааттарды жылдырыңыз",hourLabel:"Болжолдун сааты",play:"48 саатты көрүү",stop:"Токтотуу",clear:"Ышты алып салуу",back:"Ышты кайтаруу",lift:"Ыш болбосо",clean:"Таза абада шаар ушундай көрүнмөк",
 drawn:"Панорама PM2.5 болжолу боюнча тартылган: аба канчалык кир болсо, көрүнүү ошончолук жакын. Бул камера эмес, туман жана нымдуулук эсепке алынган жок.",plan:"Качан чыккан жакшы?",howLong:"Сыртта канча убакыт болосуз",h:n=>n+" саат",
 best:(a,b)=>`Эң таза убакыт: ${a} – ${b}`,less:p=>`Бул убакта эң кир сааттарга караганда болжол менен ${p}% аз PM2.5 дем аласыз.`,avgIs:v=>`Орточо болжол менен ${v} мкг/м³.`,stillBad:"Бул убакыт да зыяндуу. Мүмкүн болсо, чыгууну кийинкиге калтырыңыз.",show:"Панорамада көрсөтүү",noPlan:"Бул үчүн болжолдун сааттары жетишсиз.",range:"7:00дөн 22:00гө чейинки убакыт гана каралат.",
-why:"Ыш кайдан чыгат",whyText:"БУУнун маалыматы боюнча, Бишкектеги булгануунун негизги булагы — үйлөрдү көмүр менен жылытуу. Шамалсыз суукта түтүн шаардын үстүндө калат.",whyLink:"UNEP жана UNDP отчёту",share:"Бөлүшүү",copied:"Шилтеме көчүрүлдү",day:"24 сааттык орточо",title:"Бишкектин абасы",next:"Болжол: 24 сааттык орточо",unit:"мкг/м³ PM2.5",chart:"Кийинки 48 саат",sensor:"«1000 мелочей» датчиги азыр",
-sensorNote:"Бир арзан AirGradient датчигинин түзөтүлбөгөн көрсөткүчү. Катуу ышта жана жогорку нымдуулукта мындай датчиктер жаңылышы мүмкүн.",
-limits:"Бул эксперимент",limitsText:"Болжол аба ырайына жана бир датчиктин көрсөткүчүнө негизделген, күтүүсүз чыгарууларды көрбөйт. Ал расмий эскертүүлөрдү жана дарыгердин кеңешин алмаштырбайт.",
-sources:"Маалымат: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"маалымат жок",issued:"Болжол чыккан убакыт",worse:"Датчик азыр болжолдон начар абаны көрсөтүп жатат. Датчиктин көрсөткүчүнө таяныңыз.",raw:"Болжол азырынча датчикке ылайыкталган эмес: көрсөткүчтөр аз топтолгон. Ал ышты кыйла төмөн көрсөтүшү мүмкүн.",err:e=>`2026-жылдын январь–март айларындагы текшерүүдө бир сааттык болжол орточо ${e} мкг/м³ жаңылып, ышты көбүнчө төмөн көрсөткөн.`,
+why:"Ыш кайдан чыгат",whyText:"БУУнун маалыматы боюнча, Бишкектеги булгануунун негизги булагы — үйлөрдү көмүр менен жылытуу. Шамалсыз суукта түтүн шаардын үстүндө калат.",whyLink:"UNEP жана UNDP отчёту",share:"Бөлүшүү",copied:"Шилтеме көчүрүлдү",day:"24 сааттык орточо",title:"Бишкектин абасы",next:"Болжол: 24 сааттык орточо",unit:"мкг/м³ PM2.5",chart:"Кийинки 48 саат",
+
+limits:"Бул эксперимент",
+none:"маалымат жок",issued:"Болжол чыккан убакыт",err:e=>`2026-жылдын январь–март айларындагы текшерүүдө бир сааттык болжол орточо ${e} мкг/м³ жаңылып, ышты көбүнчө төмөн көрсөткөн.`,
 peak:(v,t)=>`Эң кир саат: ${t}, болжол менен ${v} мкг/м³.`,old:"Болжол эскирген: акыркы жаңыртуу ишке ашкан жок. Бул сандарга таянбаңыз.",fail:"Болжолду жүктөө мүмкүн болгон жок.",
 cat:["Жакшы","Орточо","Сезимтал топтор үчүн зыяндуу","Зыяндуу","Өтө зыяндуу","Коркунучтуу"],
 adv:["Сейилдөө баарына ылайыктуу.","Өзгөчө сезимтал адамдар ден соолугуна көз салсын.","Балдар, улгайгандар, жүрөк жана өпкө оорусу барлар сырттагы узак жүктөмдү азайтсын.","Сырттагы узак жүктөмдү азайтыңыз; сезимтал топтор андан алыс болсун.","Сырттагы узак жүктөмдөн алыс болуңуз; сезимтал топтор үйдө болгону жакшы.","Мүмкүн болсо терезелерди жаап, үйдө болуңуз."]},
-en:{see:["You can see the mountains","The mountains are barely visible","The mountains are gone"],drag:"Drag through the hours to see the air at that time",hourLabel:"Forecast hour",play:"Play 48 hours",stop:"Stop",clear:"Lift the smog",back:"Bring the smog back",lift:"Without the smog",clean:"How the city would look in clean air",
+en:{worse:"The sensors are reading worse air than the forecast right now. Go by the sensors.",raw:"This forecast is not yet adjusted to the sensors because few readings are stored. It may show far too little smog.",limitsText:"The forecast uses weather and a few sensors, and gives one value for the whole city. It cannot see sudden emissions and does not replace official warnings or medical advice.",sources:"Data: OpenAQ, AirNow, Open-Meteo, AirGradient, Sensor.Community.",
+wx:(c,w)=>`${c} °C, wind ${w} km/h`,wind:"What if the wind picked up?",windOff:"As forecast",windOn:w=>`At least ${w} km/h`,windRead:w=>`If the wind were at least ${w} km/h.`,windGain:(a,b)=>`48-hour average: ${b} instead of ${a} µg/m³. This is the model's estimate from past winters.`,
+cut:"The city now, north to south",cutIntro:"Live sensors in order: low ground on the left, nearer the mountains on the right. Tap a column.",split:(k,n,l)=>`Right now the air in the south, nearer the mountains, is about ${k} times cleaner than in the north and centre: ${l} against ${n} µg/m³.`,even:"Right now the sensors show no large difference between the south and the rest of the city.",few:"Too few sensors are answering to compare districts.",
+north:"north",south:"south",east:"east",west:"west",from:(k,d)=>`${k} km ${d} of Ala-Too Square`,alt:m=>`about ${m} m above sea level`,ago:n=>`${n} min ago`,near:"Find the sensor nearest me",nearIs:k=>`The nearest sensor to you, ${k} km away.`,nearFar:"There is no sensor near you.",nearNo:"Your location is not available. Pick a column instead.",priv:"Your location is not sent anywhere.",showPlace:"Show this air in the view",placeNow:"Now at the sensor",cutNote:"These are raw, uncorrected readings from low-cost sensors. They can be well off in heavy smog and high humidity.",
+look:"Look out of the window",lookAsk:"Can you see the mountains right now?",lookBtn:["Yes","Barely","No"],lookDark:t=>`It is dark, so the mountains cannot be seen. Come back after ${t}.`,lookYes:"That matches the forecast.",lookNo:p=>`That does not match. The forecast says: “${p}”. Fog, clouds or buildings may be in the way, or the forecast is wrong.`,lookSum:(a,b)=>`Your checks: ${a} of ${b} matched. They are kept on this device only.`,
+check:"Checking ourselves",checkWait:n=>`We compare the published forecast with the sensors. Hours collected: ${n}. The chart appears at 6.`,checkErr:(e,n)=>`Over the last ${n} h the forecast was off by ${e} µg/m³ on average.`,said:"Forecast",seen:"Sensors",see:["You can see the mountains","The mountains are barely visible","The mountains are gone"],drag:"Drag through the hours to see the air at that time",hourLabel:"Forecast hour",play:"Play 48 hours",stop:"Stop",clear:"Lift the smog",back:"Bring the smog back",lift:"Without the smog",clean:"How the city would look in clean air",
 drawn:"The view is drawn from the PM2.5 forecast: the dirtier the air, the nearer the limit of sight. It is not a camera, and fog and humidity are left out.",plan:"When is it best to go out?",howLong:"How long you will be outside",h:n=>n+" h",
 best:(a,b)=>`Cleanest from ${a} to ${b}`,less:p=>`You would breathe in about ${p}% less PM2.5 than in the dirtiest hours.`,avgIs:v=>`About ${v} µg/m³ on average.`,stillBad:"Even this time is unhealthy. If going out can wait, let it wait.",show:"Show in the view",noPlan:"There are not enough forecast hours for this.",range:"Only 7:00 to 22:00 is considered.",
-why:"Where the smog comes from",whyText:"According to the UN, the main source of pollution in Bishkek is heating homes with coal. On cold, windless days the smoke stays over the city.",whyLink:"UNEP and UNDP report",share:"Share",copied:"Link copied",day:"24-hour average",title:"Bishkek air",next:"Forecast: 24-hour average",unit:"µg/m³ PM2.5",chart:"Next 48 hours",sensor:"“1000 Melochey” sensor now",
-sensorNote:"Raw, uncorrected reading from one low-cost AirGradient sensor. Such sensors can be well off in heavy smog and high humidity.",
-limits:"This is an experiment",limitsText:"The forecast uses weather and one sensor, and cannot see sudden emissions. It does not replace official warnings or medical advice.",
-sources:"Data: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"no data",issued:"Forecast issued",worse:"The sensor is reading worse air than the forecast right now. Go by the sensor.",raw:"This forecast is not yet adjusted to the sensor because few readings are stored. It may show far too little smog.",err:e=>`Tested on January–March 2026, the forecast for a single hour was off by ${e} µg/m³ on average, and more often too low.`,
+why:"Where the smog comes from",whyText:"According to the UN, the main source of pollution in Bishkek is heating homes with coal. On cold, windless days the smoke stays over the city.",whyLink:"UNEP and UNDP report",share:"Share",copied:"Link copied",day:"24-hour average",title:"Bishkek air",next:"Forecast: 24-hour average",unit:"µg/m³ PM2.5",chart:"Next 48 hours",
+
+limits:"This is an experiment",
+none:"no data",issued:"Forecast issued",err:e=>`Tested on January–March 2026, the forecast for a single hour was off by ${e} µg/m³ on average, and more often too low.`,
 peak:(v,t)=>`Worst hour: ${t}, about ${v} µg/m³.`,old:"This forecast is out of date because the last update failed. Do not rely on these numbers.",fail:"The forecast could not be loaded.",
 cat:["Good","Moderate","Unhealthy for sensitive groups","Unhealthy","Very unhealthy","Hazardous"],
 adv:["Normal outdoor activity is fine for everyone.","Unusually sensitive people should watch for symptoms.","Children, older people and those with heart or lung disease should cut back on long outdoor exertion.","Cut back on long outdoor exertion; sensitive groups should avoid it.","Avoid long outdoor exertion; sensitive groups should stay indoors.","Stay indoors with windows closed if you can."]}};
 const LIM=[9,35.4,55.4,125.4,225.4],COL=["#35a566","#dcb021","#ee7f22","#dd4048","#9b51b3","#a8325a"];
 const level=v=>{const i=LIM.findIndex(x=>v<=x);return i<0?5:i},$=id=>document.getElementById(id),TZ="Asia/Bishkek";
-let data=null,failed=false,lang="ru",at=0,shown=null,lifted=false,timer=0,hours=2,plan=null;
+let data=null,failed=false,lang="ru",at=0,shown=null,lifted=false,timer=0,hours=2,plan=null,gust=0,place=null,picked=null;
 try{const s=localStorage.getItem("lang");if(T[s])lang=s}catch{}
 const parts=s=>Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:TZ,day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(s)).map(x=>[x.type,x.value]));
 const when=s=>{const p=parts(s);return `${p.day}.${p.month} ${p.hour}:${p.minute}`},clock=s=>{const p=parts(s);return `${p.hour}:${p.minute}`};
@@ -137,6 +174,8 @@ const shape=p=>"M-20 560 "+p.map(q=>"L"+q[0]+" "+q[1].toFixed(1)).join(" ")+" L1
 /* Sky and haze share one gradient, so whatever the smog hides melts into the sky without an edge. */
 const defs=el("defs",{}),grad=el("linearGradient",{id:"sky",gradientUnits:"userSpaceOnUse",x1:0,y1:0,x2:0,y2:470},defs),stops=[0,1].map(o=>el("stop",{offset:o},grad));
 el("rect",{width:1200,height:560,fill:"url(#sky)"});
+const stars=el("g",{fill:"#fff"});for(let i=0;i<70;i++)el("circle",{cx:rnd()*1200,cy:rnd()*250,r:.7+rnd()*1.1},stars);
+const disc=el("circle",{r:24,fill:"#fff4d2"});
 const layers=[];
 function layer(km,day,night,d,extra){const g=el("g",{}),body=el("path",{d},g);if(extra)extra(g);layers.push({km,day,night,body,haze:el("path",{d,fill:"url(#sky)",stroke:"url(#sky)","stroke-width":2.5},g)})}
 const peaks=ridge(330,170,46);
@@ -150,9 +189,16 @@ far[3]+="M842 560 L848 318h12L866 560Z M892 560 L897 340h11L913 560Z";layer(...f
 [[852,312],[901,334]].forEach(([x,y],i)=>{for(let k=0;k<3;k++){const c=el("circle",{cx:x,cy:y,r:9,class:"puff"});c.style.animationDelay=-(k*3+i*1.4)+"s"}});
 layer(...blocks(1.5,[122,116,112],[25,30,42],492,26,88,78,16,5));
 layer(...blocks(.4,[84,80,82],[16,21,31],566,40,112,150,50,9));
+/* A row of private houses in front: most of the winter smog comes from stoves like these. */
+let homes="",stoves=[];for(let x=-10;x<1200;x+=92+rnd()*46){const w=66+rnd()*22,y=506+rnd()*8;homes+=`M${x} 560V${y+16}L${x+w/2} ${y-10}L${x+w} ${y+16}V560ZM${x+w*.68} ${y+6}V${y-18}h9V${y+14}Z`;stoves.push([x+w*.68+4,y-22])}
+layer(.12,[70,64,66],[10,14,22],homes,g=>{let d="";stoves.forEach(([x,y],i)=>{if(i%4)d+=`M${x-34} ${y+44}h11v11h-11Z`});el("path",{d,class:"lit"},g)});
+stoves.forEach(([x,y],i)=>{for(let k=0;k<2;k++){const c=el("circle",{cx:x,cy:y,r:5,class:"puff stove"});c.style.animationDelay=-(k*4+i*1.3)+"s"}});
+el("rect",{y:547,width:1200,height:13,class:"road"});
+[[17,-80,1280,555],[23,1280,-80,550],[31,-80,1280,555]].forEach(([t,a,b,y],i)=>{const g=el("g",{class:"car"});g.style.cssText=`--t:${t}s;--a:${a}px;--b:${b}px;animation-delay:${-i*7}s`;const f=a<b?1:-1;el("path",{d:`M0 ${y}v-6l7-1 5-5h13l6 5 5 1v6Z`,fill:["#8d3b36","#d8d8d2","#3d6a86"][i]},g);el("path",{d:`M${f>0?36:0} ${y-5}l${f*44} -5v11Z`,fill:"#ffe9b0",class:"beam"},g)});
+const flakes=el("g",{fill:"#fff"});for(let i=0;i<60;i++){const c=el("circle",{cx:rnd()*1260,cy:0,r:1.2+rnd()*1.6,class:"flake"},flakes);c.style.cssText=`--t:${5+rnd()*6}s;animation-delay:${-rnd()*10}s`}
 const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgb=a=>`rgb(${a.map(Math.round)})`,ease=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-function sun(ms){const d=new Date(ms),n=(ms-Date.UTC(d.getUTCFullYear(),0,0))/864e5,dec=-.409*Math.cos(2*Math.PI*(n+10)/365.25),lt=(ms/36e5+74.59/15)%24,H=(lt-12)*Math.PI/12,f=.748;return Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(H))*57.3}
-function paint(pm,ms){const e=sun(ms),day=ease(-7,9,e),dusk=Math.exp(-(((e-1)/6)**2)),k=pm*.004;
+function sun(ms){const d=new Date(ms),n=(ms-Date.UTC(d.getUTCFullYear(),0,0))/864e5,dec=-.409*Math.cos(2*Math.PI*(n+10)/365.25),lt=(ms/36e5+74.59/15)%24,H=(lt-12)*Math.PI/12,f=.748;return[Math.asin(Math.sin(f)*Math.sin(dec)+Math.cos(f)*Math.cos(dec)*Math.cos(H))*57.3,Math.atan2(Math.sin(H),Math.cos(H))]}
+function paint(pm,ms){const[e,H]=sun(ms),day=ease(-7,9,e),dusk=Math.exp(-(((e-1)/6)**2)),k=pm*.004;
  const top=mix([13,24,48],[84,148,202],day),low=mix(mix([36,52,86],[203,224,236],day),[240,164,112],dusk*.75);
  const haze=mix(mix([50,48,54],[190,178,158],day),[186,134,104],dusk*.45),s=1-Math.exp(-k*1.6);
  stops[0].setAttribute("stop-color",rgb(mix(top,haze,s)));stops[1].setAttribute("stop-color",rgb(mix(low,haze,s)));
@@ -160,18 +206,58 @@ function paint(pm,ms){const e=sun(ms),day=ease(-7,9,e),dusk=Math.exp(-(((e-1)/6)
  art.querySelectorAll(".snow").forEach(x=>x.setAttribute("fill",rgb(mix([92,112,146],[247,250,252],day))));
  art.querySelectorAll(".lit").forEach(x=>{x.setAttribute("fill",rgb(mix([255,207,122],[52,58,68],day)));x.setAttribute("opacity",.9-.5*day)});
  art.querySelectorAll(".puff").forEach(x=>x.setAttribute("fill",rgb(mix([88,88,98],[232,230,226],day))));
+ disc.setAttribute("cx",600+H*330);disc.setAttribute("cy",Math.max(60,175-e*4));disc.setAttribute("opacity",Math.max(0,Math.min(1,(e+1)/5))*Math.exp(-k*2.2));stars.setAttribute("opacity",(1-day)*Math.exp(-k*9));
+ art.querySelector(".road").setAttribute("fill",rgb(mix([14,17,24],[74,72,76],day)));art.querySelectorAll(".beam").forEach(x=>x.setAttribute("opacity",.55*(1-day)));
  const b=mix(mix(top,low,.35),haze,s),lum=(.299*b[0]+.587*b[1]+.114*b[2]);$("scene").style.setProperty("--on",lum>118?"#101d29":"#fff")}
 /* Glide between hours unless the person prefers less motion. */
 let target=null,frame=0;const still=matchMedia("(prefers-reduced-motion:reduce)");
 function move(){const d=target.pm-shown.pm,t=target.ms-shown.ms;if(still.matches||Math.abs(d)<.5&&Math.abs(t)<6e4)shown={...target};else shown={pm:shown.pm+d*.16,ms:shown.ms+t*.16};paint(shown.pm,shown.ms);frame=shown.pm===target.pm&&shown.ms===target.ms?0:requestAnimationFrame(move)}
 function look(pm,ms){target={pm,ms};if(!shown)shown={...target};if(!frame)frame=requestAnimationFrame(move)}
 
-function select(i){if(!data)return;at=Math.max(0,Math.min(data.hours.length-1,i));const t=T[lang],x=data.hours[at],v=Math.round(x.pm25),r=$("hour");
- r.value=at;const text=`${when(x.time)}, ${v} ${t.unit}, ${t.cat[level(x.pm25)]}`;r.setAttribute("aria-valuetext",text);
- /* Contrast left on foothills 20 km away; 2% is the usual limit of sight. */
- const c=Math.exp(-.004*x.pm25*20);$("see").textContent=lifted?t.lift:t.see[c>.1?0:c>.02?1:2];
- if(lifted)$("read").textContent=t.clean+".";else $("read").replaceChildren(Object.assign(document.createElement("b"),{textContent:when(x.time)}),` ${v} ${t.unit}. ${t.cat[level(x.pm25)]}`);
- [...$("bars").children].forEach((b,n)=>b.classList.toggle("on",n===at));look(lifted?3:x.pm25,+new Date(x.time))}
+const value=i=>gust?data.whatif.pm25[gust-1][i]:data.hours[i].pm25;
+/* Contrast left on foothills 20 km away; 2% is the usual limit of sight. */
+const sight=pm=>{const c=Math.exp(-.004*pm*20);return c>.1?0:c>.02?1:2};
+function weather(x){const cold=x.temp<8;art.querySelectorAll(".puff").forEach(p=>p.style.visibility=cold||!p.classList.contains("stove")?"visible":"hidden");art.style.setProperty("--dx",10+Math.max(x.wind,gust?data.whatif.winds[gust-1]:0)*8+"px");flakes.style.display=x.snow>0?"":"none"}
+function showPlace(p){halt();lifted=false;place=p;const t=T[lang];$("see").textContent=t.see[sight(p.pm25)];$("read").textContent=`${t.placeNow}: ${Math.round(p.pm25)} ${t.unit}. ${t.cat[level(p.pm25)]}`;$("wx").textContent=where(p);look(p.pm25,Date.now());$("clear").textContent=t.clear;$("clear").setAttribute("aria-pressed",false)}
+function select(i){if(!data)return;place=null;at=Math.max(0,Math.min(data.hours.length-1,i));const t=T[lang],x=data.hours[at],pm=value(at),v=Math.round(pm),r=$("hour");
+ r.value=at;const text=`${when(x.time)}, ${v} ${t.unit}, ${t.cat[level(pm)]}`;r.setAttribute("aria-valuetext",text);
+ $("see").textContent=lifted?t.lift:t.see[sight(pm)];
+ if(lifted)$("read").textContent=t.clean+".";else $("read").replaceChildren(Object.assign(document.createElement("b"),{textContent:when(x.time)}),` ${v} ${t.unit}. ${t.cat[level(pm)]}`);
+ $("wx").textContent=lifted?"":gust?t.windRead(data.whatif.winds[gust-1]):t.wx(String(x.temp).replace("-","−"),x.wind);weather(x);
+ [...$("bars").children].forEach((b,n)=>b.classList.toggle("on",n===at));look(lifted?3:pm,+new Date(x.time))}
+function bars(){const t=T[lang],top=Math.max(...data.hours.map(x=>x.pm25)),n=data.hours.length,box=$("bars");while(box.children.length<n)box.append(document.createElement("i"));
+ [...box.children].forEach((b,i)=>{const v=value(i);b.style.height=Math.min(100,v/top*100)+"%";b.style.setProperty("--c",COL[level(v)])});
+ const mean=f=>Math.round(data.hours.reduce((a,_,i)=>a+f(i),0)/n);$("windIs").textContent=gust?t.windOn(data.whatif.winds[gust-1]):t.windOff;$("wind").setAttribute("aria-valuetext",$("windIs").textContent);$("gust").textContent=gust?t.windGain(mean(i=>data.hours[i].pm25),mean(value)):""}
+/* Live sensors. Ground height is read off a north-south profile along 74.60 E. */
+const RISE=[675,684,694,705,717,729,752,770,785,807,827,851,875,899,1034],height=lat=>{const p=Math.min(13.99,Math.max(0,(42.94-lat)*100)),i=Math.floor(p);return RISE[i]+(RISE[i+1]-RISE[i])*(p-i)};
+const HUB=[42.8757,74.6037],offset=(a,b)=>[(a[0]-b[0])*111.2,(a[1]-b[1])*81.5],apart=(a,b)=>Math.hypot(...offset(a,b)),km=v=>(v<10?v.toFixed(1):Math.round(v).toString()).replace(".",lang==="en"?".":",");
+function where(p){const t=T[lang],[n,e]=offset([p.lat,p.lon],HUB),d=Math.abs(n)>=Math.abs(e)?(n>0?"north":"south"):(e>0?"east":"west");return t.from(km(Math.hypot(n,e)),t[d])}
+const fresh=()=>data.sensors.filter(p=>Date.now()-new Date(p.time)<2*36e5).sort((a,b)=>b.lat-a.lat);
+const middle=v=>{v=[...v].sort((a,b)=>a-b);const m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2};
+function town(){const t=T[lang],p=fresh(),box=$("town");if(!p.some(x=>x.id===picked))picked=null;
+ const high=p.filter(x=>height(x.lat)>=800),low=p.filter(x=>height(x.lat)<800);let say=t.few;
+ if(high.length&&low.length>1){const h=middle(high.map(x=>x.pm25)),l=middle(low.map(x=>x.pm25));say=l>=h*2?t.split(Math.round(l/h),Math.round(l),Math.round(h)):t.even}$("split").textContent=say;
+ const max=Math.max(100,...p.map(x=>x.pm25)),n=p.length||1,ys=p.map(x=>16+(height(x.lat)-675)/225*62),svg=document.createElementNS(NS,"svg");svg.setAttribute("viewBox",`0 0 ${n*100} 300`);svg.setAttribute("preserveAspectRatio","none");svg.setAttribute("aria-hidden","true");
+ el("path",{d:`M0 300V${300-(ys[0]||16)}`+ys.map((y,i)=>`L${i*100+50} ${300-y}`).join("")+`L${n*100} ${300-(ys[n-1]||16)-12}V300Z`},svg);
+ box.replaceChildren(svg,...p.map((x,i)=>{const b=document.createElement("button"),c=document.createElement("i");b.append(String(Math.round(x.pm25)),c);c.style.cssText=`height:${6+x.pm25/max*165}px;margin-bottom:${ys[i]}px;--c:${COL[level(x.pm25)]}`;b.setAttribute("aria-pressed",x.id===picked);b.setAttribute("aria-label",`${where(x)}: ${Math.round(x.pm25)} ${t.unit}`);b.onclick=()=>{picked=x.id;detail("");town()};return b}));
+ if(picked)detail($("here").dataset.lead||"");else{$("here").textContent=$("here").dataset.msg||"";$("placeShow").hidden=true}}
+function detail(lead){const t=T[lang],x=data.sensors.find(p=>p.id===picked),h=$("here");h.dataset.lead=lead;h.dataset.msg="";$("placeShow").hidden=!x;if(!x)return;
+ const b=document.createElement("b");b.textContent=`${Math.round(x.pm25)} ${t.unit}. ${t.cat[level(x.pm25)]}. `;h.replaceChildren(...(lead?[lead+" "]:[]),b,`${where(x)}, ${t.alt(Math.round(height(x.lat)/10)*10)}, ${t.ago(Math.max(0,Math.round((Date.now()-new Date(x.time))/6e4)))}. ${t.adv[level(x.pm25)]}`)}
+async function live(){try{const r=await fetch("https://data.sensor.community/airrohr/v1/filter/area=42.87,74.59,15");if(!r.ok)return;const m={};
+  for(const x of await r.json()){const v=x.sensordatavalues.find(q=>q.value_type==="P2"),l=x.location;if(!v||!(+v.value>0&&+v.value<999)||l.indoor)continue;const o=m[l.id]??={id:"sc"+l.id,time:x.timestamp.replace(" ","T")+"Z",lat:+l.latitude,lon:+l.longitude,all:[]};o.all.push(+v.value)}
+  const now=Object.values(m).map(o=>({...o,pm25:o.all.reduce((a,b)=>a+b,0)/o.all.length}));if(now.length){data.sensors=[...data.sensors.filter(p=>!now.some(q=>q.id===p.id)),...now];town();warn()}}catch{}}
+function warn(){const t=T[lang],h=data.hours,p=fresh().map(x=>x.pm25),now=p.length>2?middle(p):null,l=level(h.slice(0,24).reduce((a,x)=>a+x.pm25,0)/24),worse=now!==null&&level(now)>Math.max(l,level(h[0].pm25)),old=Date.now()-new Date(data.issued)>6*36e5;
+ $("alert").textContent=[old?t.old:"",worse?t.worse:"",data.shifted?"":t.raw].filter(Boolean).join(" ");$("advice").textContent=t.adv[worse?level(now):l]}
+/* The visitor's own window as a check on the forecast; answers stay in this browser. */
+let seenLog=[];try{seenLog=JSON.parse(localStorage.getItem("window")||"[]");if(!Array.isArray(seenLog))seenLog=[]}catch{}
+function windowCheck(){const t=T[lang],now=Date.now(),dark=sun(now)[0]<2;$("lookAsk").textContent=t.lookAsk;$("lookBtn").hidden=dark;
+ if(dark){let m=now;while(sun(m)[0]<2)m+=6e5;$("lookAsk").textContent=t.lookDark(clock(m));$("lookSay").textContent="";return}
+ const i=data.hours.findIndex(x=>new Date(x.time)>now-36e5),say=sight(data.hours[Math.max(0,i)].pm25),day=new Date(now).toISOString().slice(0,13),mine=seenLog.find(x=>x.t===day);
+ $("lookBtn").replaceChildren(...t.lookBtn.map((n,k)=>{const b=document.createElement("button");b.className="alt";b.textContent=n;b.setAttribute("aria-pressed",mine?.k===k);b.onclick=()=>{seenLog=[...seenLog.filter(x=>x.t!==day),{t:day,k,ok:k===say}].slice(-60);try{localStorage.setItem("window",JSON.stringify(seenLog))}catch{}windowCheck()};return b}));
+ $("lookSay").textContent=mine?[mine.ok?t.lookYes:t.lookNo(t.see[say]),t.lookSum(seenLog.filter(x=>x.ok).length,seenLog.length)].join(" "):""}
+function proof(){const t=T[lang],c=data.check,ok=c.length>5;$("proof").toggleAttribute("hidden",!ok);$("key").hidden=!ok;if(!ok){$("proofSay").textContent=t.checkWait(c.length);return}
+ $("proofSay").textContent=t.checkErr(Math.round(c.reduce((a,x)=>a+Math.abs(x.said-x.seen),0)/c.length),c.length);const t0=+new Date(c[0].time),t1=+new Date(c.at(-1).time),m=Math.max(...c.flatMap(x=>[x.said,x.seen]));$("proof").replaceChildren();
+ for(const[k,col]of[["said","var(--act)"],["seen","#e8710a"]])el("path",{d:"M"+c.map(x=>`${((new Date(x.time)-t0)/(t1-t0)*600).toFixed(1)} ${(146-x[k]/m*140).toFixed(1)}`).join("L"),style:"stroke:"+col},$("proof"))}
 function halt(){clearInterval(timer);timer=0;$("play").textContent=T[lang].play}
 function suggest(){const t=T[lang],h=data.hours,soon=Date.now();let best=null,worst=0;
  for(let i=0;i+hours<=h.length;i++){const w=h.slice(i,i+hours),a=new Date(w[0].time),s=+parts(a).hour;if(+a<soon||s<7||s+hours>22)continue;const m=w.reduce((q,x)=>q+x.pm25,0)/hours;if(!best||m<best.m)best={i,m};worst=Math.max(worst,m)}
@@ -184,20 +270,21 @@ function draw(){const t=T[lang];document.documentElement.lang=lang;document.titl
  $("pick").replaceChildren(...[1,2,3].map(n=>{const l=document.createElement("label"),i=Object.assign(document.createElement("input"),{type:"radio",name:"len",checked:n===hours,onchange(){hours=n;if(data)suggest()}}),s=document.createElement("span");s.textContent=t.h(n);l.append(i,s);return l}));
  if(!data){$("play").disabled=$("clear").disabled=true;if(failed){$("see").textContent=t.title;$("alert").textContent=t.fail}return}
  $("play").disabled=$("clear").disabled=$("hour").disabled=false;
- const h=data.hours,avg=h.slice(0,24).reduce((a,x)=>a+x.pm25,0)/24,l=level(avg),top=Math.max(...h.map(x=>x.pm25));
- const now=data.sensor&&Date.now()-new Date(data.sensor.time)<3*36e5?data.sensor.pm25_raw:null,worse=now!==null&&level(now)>Math.max(l,level(h[0].pm25));
- const old=Date.now()-new Date(data.issued)>6*36e5;
- $("alert").textContent=[old?t.old:"",worse?t.worse:"",data.shifted?"":t.raw].filter(Boolean).join(" ");
- const u=v=>`${Math.round(v)} ${t.unit}`;$("avg").textContent=u(avg);$("cat").textContent=t.cat[l]+".";$("advice").textContent=t.adv[worse?level(now):l];$("now").textContent=now===null?t.none:u(now);
+ $("wind").disabled=false;const h=data.hours,avg=h.slice(0,24).reduce((a,x)=>a+x.pm25,0)/24;
+ $("avg").textContent=`${Math.round(avg)} ${t.unit}`;$("cat").textContent=t.cat[level(avg)]+".";warn();bars();town();windowCheck();proof();
  $("error").textContent=t.err(Math.round(data.typical_error));$("issued").textContent=`${t.issued}: ${when(data.issued)}.`;
- $("bars").replaceChildren(...h.map(x=>{const b=document.createElement("i");b.style.height=x.pm25/top*100+"%";b.style.setProperty("--c",COL[level(x.pm25)]);return b}));
- $("axis").replaceChildren(...[0,24,47].map(i=>Object.assign(document.createElement("span"),{textContent:when(h[i].time)})));select(at);suggest()}
+ $("axis").replaceChildren(...[0,24,47].map(i=>Object.assign(document.createElement("span"),{textContent:when(h[i].time)})));if(place)showPlace(place);else select(at);suggest()}
 $("hour").oninput=e=>{halt();select(+e.target.value)};
 $("play").onclick=()=>{if(timer)return halt();if(at>=data.hours.length-1)at=-1;timer=setInterval(()=>{if(at>=data.hours.length-1)return halt();select(at+1)},300);$("play").textContent=T[lang].stop};
-$("clear").onclick=()=>{lifted=!lifted;$("clear").textContent=T[lang][lifted?"back":"clear"];$("clear").setAttribute("aria-pressed",lifted);select(at)};
-$("go").onclick=()=>{halt();lifted=false;at=plan.i;draw();scrollTo({top:0,behavior:still.matches?"auto":"smooth"})};
+$("clear").onclick=()=>{lifted=!lifted;if(place)place=null;$("clear").textContent=T[lang][lifted?"back":"clear"];$("clear").setAttribute("aria-pressed",lifted);select(at)};
+$("wind").oninput=e=>{halt();lifted=false;$("clear").textContent=T[lang].clear;$("clear").setAttribute("aria-pressed",false);gust=+e.target.value;bars();select(at)};
+const up=()=>scrollTo({top:0,behavior:still.matches?"auto":"smooth"});
+$("placeShow").onclick=()=>{showPlace(data.sensors.find(p=>p.id===picked));up()};
+$("near").onclick=()=>{const say=k=>{picked=null;$("here").dataset.msg=T[lang][k];town()};if(!data)return;if(!navigator.geolocation)return say("nearNo");
+ navigator.geolocation.getCurrentPosition(g=>{const me=[g.coords.latitude,g.coords.longitude],p=fresh().map(x=>[apart(me,[x.lat,x.lon]),x]).sort((a,b)=>a[0]-b[0])[0];if(!p||p[0]>12)return say("nearFar");picked=p[1].id;$("here").dataset.lead=T[lang].nearIs(km(p[0]));town()},()=>say("nearNo"),{timeout:9000,maximumAge:3e5})};
+$("go").onclick=()=>{halt();lifted=false;gust=0;$("wind").value=0;at=plan.i;place=null;draw();up()};
 $("share").onclick=async()=>{const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:T[lang].title,url});else{await navigator.clipboard.writeText(url);$("share").textContent=T[lang].copied}}catch{}};
 document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch{}draw()});
 paint(60,Date.now());draw();
-fetch("forecast.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;at=Math.max(0,d.hours.findIndex(x=>new Date(x.time)>Date.now()-36e5));draw()}).catch(()=>{failed=true;draw()});
+fetch("forecast.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;at=Math.max(0,d.hours.findIndex(x=>new Date(x.time)>Date.now()-36e5));draw();live();setInterval(live,3e5)}).catch(()=>{failed=true;draw()});
 </script></body></html>

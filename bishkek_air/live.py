@@ -1,15 +1,13 @@
 """Make the current 48-hour forecast and write site/forecast.json.
 
-Run hourly. The sensor API has no history, so each run adds a reading to
-log/sensor.csv. Once 12 of the last 24 hours are there, the weather-based forecast
-is shifted to the measured level (city.py). Until then it is published unshifted
-and marked as such.
+Run hourly. Each run adds the live sensors to log/sensors.csv. Once 12 of the last
+24 hours are there, the weather-based forecast is shifted to the city median
+(city.py). Until then it is published unshifted and marked as such.
 """
 from __future__ import annotations
 
 import csv
 import json
-from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
@@ -21,30 +19,52 @@ from .features import calendar, weather_features
 from .fetch import LAT, LON, WEATHER, get
 
 ROOT = Path(__file__).resolve().parent.parent
-SENSOR = 217674
-SENSOR_URL = f"https://api.airgradient.com/public/api/v1/world/locations/{SENSOR}/measures/current"
+AIRGRADIENT = "https://api.airgradient.com/public/api/v1/world/locations/217674/measures/current"
+COMMUNITY = "https://data.sensor.community/airrohr/v1/filter/area=42.87,74.59,15"
+MIN_LIVE = 3  # sensors needed for a city median: districts differ too much for fewer
+WINDS = [5, 8, 12, 20]  # km/h, for the "what if the wind picked up" slider
 
 
 def current_weather() -> pd.DataFrame:
     r = get("https://api.open-meteo.com/v1/forecast",
-            {"latitude": LAT, "longitude": LON, "hourly": ",".join(WEATHER),
+            {"latitude": LAT, "longitude": LON, "hourly": ",".join([*WEATHER, "snowfall", "cloud_cover"]),
              "past_days": 2, "forecast_days": 4, "timezone": "UTC"}).json()
     df = pd.DataFrame(r["hourly"])
     df["time"] = pd.to_datetime(df["time"], utc=True)
     return df
 
 
-def read_sensor() -> dict | None:
-    """Latest raw reading, or None. A broken sensor must not stop the forecast."""
-    try:
-        d = get(SENSOR_URL, tries=2).json()
-        age = datetime.now(UTC) - datetime.fromisoformat(d["timestamp"])
-        if d["pm02"] is None or age.total_seconds() > 3 * 3600:
-            return None
-        return {"time": d["timestamp"], "pm25_raw": d["pm02"], "name": d["publicLocationName"]}
-    except Exception as e:  # noqa: BLE001 - reported, and the page shows "no data"
-        print("sensor unavailable:", e)
-        return None
+def read_airgradient() -> list[dict]:
+    d = get(AIRGRADIENT, tries=2).json()
+    return [{"id": "ag217674", "time": pd.Timestamp(d["timestamp"]), "pm25": d["pm02"],
+             "lat": d["latitude"], "lon": d["longitude"]}]
+
+
+def read_community() -> list[dict]:
+    """Outdoor sensors; the API returns the last five minutes, so average per place."""
+    found: dict[int, dict] = {}
+    for r in get(COMMUNITY, tries=2).json():
+        value = next((float(v["value"]) for v in r["sensordatavalues"] if v["value_type"] == "P2"), None)
+        # These sensors stop at 999.9, so that value means "off the scale" or a fault.
+        if value is None or not 0 < value < 999 or r["location"]["indoor"]:
+            continue
+        place = found.setdefault(r["location"]["id"], {"values": [], "raw": r})
+        place["values"].append(value)
+    return [{"id": f"sc{i}", "time": pd.Timestamp(p["raw"]["timestamp"], tz="UTC"),
+             "pm25": round(float(np.mean(p["values"])), 1),
+             "lat": float(p["raw"]["location"]["latitude"]),
+             "lon": float(p["raw"]["location"]["longitude"])} for i, p in found.items()]
+
+
+def read_sensors(now: pd.Timestamp) -> list[dict]:
+    """Fresh raw readings. A broken source must not stop the forecast."""
+    out = []
+    for source in (read_airgradient, read_community):
+        try:
+            out += [s for s in source() if s["pm25"] is not None and now - s["time"] < pd.Timedelta(hours=2)]
+        except Exception as e:  # noqa: BLE001 - reported, and the page shows fewer sensors
+            print(source.__name__, "unavailable:", e)
+    return out
 
 
 def append(path: Path, header: list[str], rows: list[list]) -> None:
@@ -57,48 +77,83 @@ def append(path: Path, header: list[str], rows: list[list]) -> None:
         w.writerows(rows)
 
 
-def recent_gap(readings: pd.DataFrame, base: pd.Series, now: pd.Timestamp) -> float | None:
+def city_median(log: pd.DataFrame) -> pd.Series:
+    """Hourly median over sensors, only for hours when enough of them reported."""
+    hour = pd.to_datetime(log["time"], utc=True, format="ISO8601").dt.floor("h").rename("hour")
+    table = log.groupby([hour, "id"])["pm25"].mean().unstack()
+    return table.median(axis=1)[table.notna().sum(axis=1) >= MIN_LIVE]
+
+
+def recent_gap(observed: pd.Series, base: pd.Series, now: pd.Timestamp) -> float | None:
     """Mean log gap between readings and model over the last 24 hours, if enough hours exist."""
-    t = pd.to_datetime(readings["time"], utc=True, format="ISO8601").dt.floor("h")
-    hours = readings["pm25_raw"].groupby(t.to_numpy()).mean()
-    hours.index = pd.DatetimeIndex(hours.index, tz="UTC") if hours.index.tz is None else hours.index
-    hours = hours[(hours.index > now - pd.Timedelta(hours=24)) & (hours.index <= now)]
+    hours = observed[(observed.index > now - pd.Timedelta(hours=24)) & (observed.index <= now)]
     if len(hours) < MIN_HOURS:
         return None
     return float((np.log1p(hours) - np.log1p(base.reindex(hours.index))).mean())
 
 
+def self_check(forecasts: pd.DataFrame, observed: pd.Series, now: pd.Timestamp) -> list[dict]:
+    """Last 48 hours: what we published beforehand beside what the sensors then showed."""
+    f = forecasts.assign(time=pd.to_datetime(forecasts["time"], utc=True),
+                         issued=pd.to_datetime(forecasts["issued"], utc=True))
+    f = f[(f["time"] <= now) & (f["time"] > now - pd.Timedelta(hours=48))]
+    f = f.sort_values("issued").drop_duplicates("time", keep="last").set_index("time").sort_index()
+    both = f.join(observed.rename("seen"), how="inner")
+    return [{"time": t.isoformat(), "said": float(r["pm25"]), "seen": round(float(r["seen"]), 1)}
+            for t, r in both.iterrows()]
+
+
 def main() -> None:
     city = json.loads((RESULTS / "city.json").read_text(encoding="utf-8"))
-    now = pd.Timestamp.now(tz="UTC").floor("h")
+    clock = pd.Timestamp.now(tz="UTC")
+    now = clock.floor("h")
     times = pd.date_range(now - pd.Timedelta(hours=23), now + pd.Timedelta(hours=48), freq="h")
-    wx = weather_features(current_weather()).reindex(times).reset_index(drop=True)
-    if wx["temperature_2m"].isna().any():
-        raise RuntimeError("weather forecast does not cover the next 48 hours")
-    base = pd.Series(base_model()(pd.concat([calendar(times), wx], axis=1)), index=times)
+    raw, model = current_weather(), base_model()
 
-    sensor, log = read_sensor(), ROOT / "log" / "sensor.csv"
-    if sensor:
-        append(log, ["time", "pm25_raw"], [[sensor["time"], sensor["pm25_raw"]]])
-    gap = recent_gap(pd.read_csv(log), base, now) if log.exists() else None
-    ahead = base[base.index > now]
-    pred = ahead.to_numpy()
-    if gap is not None:
-        pred = shift(pred, gap, np.arange(1, 49), city["carry_live"])
-    pred = np.round(pred, 1)
+    def predict(weather: pd.DataFrame) -> pd.Series:
+        wx = weather_features(weather).reindex(times).reset_index(drop=True)
+        if wx["temperature_2m"].isna().any():
+            raise RuntimeError("weather forecast does not cover the next 48 hours")
+        return pd.Series(model(pd.concat([calendar(times), wx], axis=1)), index=times)
 
+    base = predict(raw)
+    log, sensors = ROOT / "log" / "sensors.csv", read_sensors(clock)
+    append(log, ["time", "id", "pm25"], [[s["time"].isoformat(), s["id"], s["pm25"]] for s in sensors])
+    observed = city_median(pd.read_csv(log))
+    gap = recent_gap(observed, base, now)
+
+    def publish(series: pd.Series) -> list[float]:
+        ahead = series[series.index > now].to_numpy()
+        if gap is not None:
+            ahead = shift(ahead, gap, np.arange(1, 49), city["carry_live"])
+        return [round(float(v), 1) for v in ahead]
+
+    pred, ahead = publish(base), times[times > now]
+    windy = []
+    for w in WINDS:
+        calm = raw["time"] > now
+        windy.append(publish(predict(raw.assign(
+            wind_speed_10m=raw["wind_speed_10m"].where(~calm, raw["wind_speed_10m"].clip(lower=w))))))
+
+    path, slot = ROOT / "log" / "forecasts.csv", now.floor("6h")
+    past = pd.read_csv(path) if path.exists() else None
     method = "base" if gap is None else "shifted"
-    out = {"issued": now.isoformat(), "shifted": gap is not None, "sensor": sensor,
+    wx = raw.set_index("time").reindex(ahead)
+    out = {"issued": now.isoformat(), "shifted": gap is not None,
            "typical_error": city["test"]["all"]["scores"][method]["mae"],
-           "hours": [{"time": t.isoformat(), "pm25": float(v)} for t, v in zip(ahead.index, pred)]}
+           "sensors": [{**s, "time": s["time"].isoformat()} for s in sensors],
+           "check": self_check(past, observed, now) if past is not None else [],
+           "whatif": {"winds": WINDS, "pm25": windy},
+           "hours": [{"time": t.isoformat(), "pm25": v, "wind": round(float(r["wind_speed_10m"])),
+                      "temp": round(float(r["temperature_2m"])), "snow": float(r["snowfall"]),
+                      "cloud": round(float(r["cloud_cover"]))}
+                     for t, v, (_, r) in zip(ahead, pred, wx.iterrows())]}
     (ROOT / "site" / "forecast.json").write_text(json.dumps(out) + "\n", encoding="utf-8")
     # Keep one forecast per six hours, so anyone can score us later.
-    path, slot = ROOT / "log" / "forecasts.csv", now.floor("6h")
-    logged = pd.to_datetime(pd.read_csv(path)["issued"], utc=True).max() if path.exists() else None
-    if logged is None or logged < slot:
+    if past is None or pd.to_datetime(past["issued"], utc=True).max() < slot:
         append(path, ["issued", "time", "pm25", "method"],
-               [[now.isoformat(), t.isoformat(), v, method] for t, v in zip(ahead.index, pred)])
-    print(json.dumps(out)[:400])
+               [[now.isoformat(), t.isoformat(), v, method] for t, v in zip(ahead, pred)])
+    print(len(sensors), "sensors; shifted:", gap is not None, "; checked hours:", len(out["check"]))
 
 
 if __name__ == "__main__":

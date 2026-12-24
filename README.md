@@ -9,6 +9,16 @@ People in Bishkek judge the air by whether they can see the mountains, so the pa
 the city as the forecast says it will look. Drag through 48 hours to watch the smog hide
 or reveal the Ala-Too range, lift the smog to compare, and find the cleanest time to go out.
 
+It is tied to what is happening outside:
+
+- **Live sensors, north to south.** Tap one to see its air in the panorama, or find the one
+  nearest you. Your location stays in the browser.
+- **What if the wind picked up?** The model is run again with stronger wind. It shows what
+  the model learned from past winters, not a tested prediction of cause and effect.
+- **Look out of the window.** Say whether you can see the mountains and compare that with
+  the forecast. Answers are kept only on your device.
+- **Checking ourselves.** Published forecasts are drawn beside what the sensors then showed.
+
 **Status: experimental, first version, no known users yet.** It does not replace
 official warnings or medical advice.
 
@@ -22,9 +32,20 @@ official warnings or medical advice.
   [4,100 to 5,000 premature deaths a year in the Kyrgyz Republic](https://www.unep.org/news-and-stories/press-release/ditch-coal-homes-tackle-air-pollution-bishkek-un-report)
   in 2010–2019. This is a figure for the whole country.
 
-Forecasts already exist at [aqicn](https://aqicn.org/forecast/bishkek/) and
-[IQAir](https://www.iqair.com/kyrgyzstan/bishkek). This project adds open code, published
-errors, and a public log of forecasts and readings so that anyone can score it.
+### What already exists
+
+What we could see on these public pages on 25 December 2026. "Not seen" means only that
+the page we read did not show it; other pages or the apps may.
+
+| | Live readings | Forecast | Own forecast error published | Kyrgyz |
+|---|---|---|---|---|
+| [IQAir](https://www.iqair.com/kyrgyzstan/bishkek) | city value from 31 stations | not seen | not seen | not seen |
+| [aqicn](https://aqicn.org/city/bishkek/) | city value | [separate page](https://aqicn.org/forecast/bishkek/) | not seen | not seen |
+| [aq.kg app](https://apps.apple.com/ch/app/id1591412943) | each sensor, Bishkek and Osh | not seen | not seen | not seen |
+| This project | 6 sensors at launch | 48 hours, hourly | yes, below and on the page | yes, not yet reviewed |
+
+IQAir draws on far more stations than we do. This project adds open code, published errors,
+a public log that anyone can score, and a view of what the numbers look like outside.
 
 ## How well does it work?
 
@@ -55,8 +76,10 @@ The live method's error is 17% below the best simple method (95% interval 8–24
 
 - **It reads too low in heavy smog**, by 25 µg/m³ on average in the 2026 test.
 - The network sensors are low-cost and uncorrected, so part of that gap may be theirs.
-- The live page depends on one sensor. The test used a median of several, so live
-  errors may be larger. Until 12 hours of readings are stored, no shift is applied.
+- The live page uses the median of a handful of low-cost sensors, not the network used in
+  the test, so live errors may differ. At least 3 must report in an hour for it to count,
+  and no shift is applied until 12 of the last 24 hours are stored.
+- It gives one value for the whole city, while districts can differ many times over.
 - We first tried a fixed embassy-to-city correction. It made the 2026 results worse
   and was dropped. The current method was therefore the second one scored on that period.
 - The Kyrgyz text has not yet been checked by a native speaker. Corrections are welcome.
@@ -96,7 +119,8 @@ and a review of the Kyrgyz text. Please open an issue first.
 ## Data and licence
 
 PM2.5: US Department of State / AirNow and Clarity sensors through
-[OpenAQ](https://openaq.org); live sensor from [AirGradient](https://www.airgradient.com).
+[OpenAQ](https://openaq.org); live sensors from
+[AirGradient](https://www.airgradient.com) and [Sensor.Community](https://sensor.community).
 Weather and CAMS: [Open-Meteo](https://open-meteo.com) and Copernicus.
 Data stays under its original licences. Code: MIT. Built with help from Claude.
 
