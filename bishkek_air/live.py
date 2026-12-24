@@ -27,7 +27,7 @@ WINDS = [5, 8, 12, 20]  # km/h, for the "what if the wind picked up" slider
 
 def current_weather() -> pd.DataFrame:
     r = get("https://api.open-meteo.com/v1/forecast",
-            {"latitude": LAT, "longitude": LON, "hourly": ",".join([*WEATHER, "snowfall", "cloud_cover"]),
+            {"latitude": LAT, "longitude": LON, "hourly": ",".join([*WEATHER, "snowfall", "cloud_cover", "apparent_temperature"]),
              "past_days": 2, "forecast_days": 4, "timezone": "UTC"}).json()
     df = pd.DataFrame(r["hourly"])
     df["time"] = pd.to_datetime(df["time"], utc=True)
@@ -145,7 +145,8 @@ def main() -> None:
            "check": self_check(past, observed, now) if past is not None else [],
            "whatif": {"winds": WINDS, "pm25": windy},
            "hours": [{"time": t.isoformat(), "pm25": v, "wind": round(float(r["wind_speed_10m"])),
-                      "temp": round(float(r["temperature_2m"])), "snow": float(r["snowfall"]),
+                      "temp": round(float(r["temperature_2m"])),
+                      "feels": round(float(r["apparent_temperature"])), "snow": float(r["snowfall"]),
                       "cloud": round(float(r["cloud_cover"]))}
                      for t, v, (_, r) in zip(ahead, pred, wx.iterrows())]}
     (ROOT / "site" / "forecast.json").write_text(json.dumps(out) + "\n", encoding="utf-8")

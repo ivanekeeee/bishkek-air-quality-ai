@@ -9,6 +9,11 @@ People in Bishkek judge the air by whether they can see the mountains, so the pa
 the city as the forecast says it will look. Drag through 48 hours to watch the smog hide
 or reveal the Ala-Too range, lift the smog to compare, and find the cleanest time to go out.
 
+It answers one question first: **can I go out now?** Choose a child, an adult, or someone
+older or unwell, and the worse of air and cold decides. The cold limits are our own cautious
+choice, not medical advice. After one visit the page works for 48 hours without internet,
+because Bishkek also has power cuts, and it gives a plain-text summary to paste into a chat or SMS.
+
 It is tied to what is happening outside:
 
 - **Live sensors, north to south.** Tap one to see its air in the panorama, or find the one
@@ -102,8 +107,11 @@ uv run python -m http.server -d site    # open http://localhost:8000
 ```
 
 The downloaded data is in `data/`. To fetch it again: `uv run python -m bishkek_air.fetch`.
-Full results are in `results/`. A GitHub Actions job updates the forecast every hour
-and keeps readings and forecasts in `log/`.
+Full results are in `results/`. A GitHub Actions job is scheduled twice an hour
+and keeps readings and forecasts in `log/`. GitHub may delay or skip scheduled runs.
+
+To send a morning summary to a Telegram channel, add the repository secrets
+`TELEGRAM_TOKEN` and `TELEGRAM_CHAT`. Without them nothing is sent.
 
 ## Related work
 
