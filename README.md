@@ -114,6 +114,8 @@ runs would follow each other without a pause.
 
 To send morning and evening summaries to a Telegram channel, add the repository secret
 `TELEGRAM_TOKEN` and set `TELEGRAM_CHAT` in the workflow. Without the token nothing is sent.
+`bishkek_air/power.py` also posts the next day's planned power cuts, with a link to the list at
+kaktus.media.
 
 ## Related work
 

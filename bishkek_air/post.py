@@ -14,6 +14,7 @@ from .live import ROOT, append
 
 PAGE = "https://ivanekeeee.github.io/bishkek-air-quality-ai/"
 TZ = "Asia/Bishkek"
+LOG = ROOT / "log" / "posts.csv"
 # Plain words instead of readings: the first readers told us the numbers mean nothing to them.
 AIR = [(35.4, "дышать можно! Выходите гулять, пока есть такой воздух ❤️"),
        (55.4, "воздух так себе. С детьми лучше гулять недолго"),
@@ -66,25 +67,32 @@ def due(posted: list[str], issued: pd.Timestamp, now: pd.Timestamp) -> str | Non
     return slot if slot and fresh and f"{local:%Y-%m-%d} {slot}" not in posted else None
 
 
-def main() -> None:
+def posted() -> list[str]:
+    return pd.read_csv(LOG)["post"].tolist() if LOG.exists() else []
+
+
+def send(text: str, name: str) -> None:
+    """Send to the channel and remember the post by name, so that it is not sent twice."""
     token, chat = os.environ.get("TELEGRAM_TOKEN"), os.environ.get("TELEGRAM_CHAT")
     if not token or not chat:
         print("Telegram is not set up; nothing sent")
         return
+    r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=30,
+                      json={"chat_id": chat, "text": text})
+    if not r.ok:  # the URL holds the token, so never print the exception or the URL
+        raise SystemExit(f"Telegram refused the post: {r.status_code}")
+    append(LOG, ["post"], [[name]])
+    print("posted", name)
+
+
+def main() -> None:
     now = pd.Timestamp.now(tz="UTC")
     forecast = json.loads((ROOT / "site" / "forecast.json").read_text(encoding="utf-8"))
-    path = ROOT / "log" / "posts.csv"
-    posted = pd.read_csv(path)["post"].tolist() if path.exists() else []
-    slot = due(posted, pd.Timestamp(forecast["issued"]), now)
+    slot = due(posted(), pd.Timestamp(forecast["issued"]), now)
     if slot is None:
         print("no post due")
         return
-    r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=30,
-                      json={"chat_id": chat, "text": summary(forecast, now, slot)})
-    if not r.ok:  # the URL holds the token, so never print the exception or the URL
-        raise SystemExit(f"Telegram refused the post: {r.status_code}")
-    append(path, ["post"], [[f"{now.tz_convert(TZ):%Y-%m-%d} {slot}"]])
-    print("posted")
+    send(summary(forecast, now, slot), f"{now.tz_convert(TZ):%Y-%m-%d} {slot}")
 
 
 if __name__ == "__main__":
