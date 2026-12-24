@@ -1,4 +1,4 @@
-"""Send one morning summary a day to a Telegram channel.
+"""Send a morning and an evening summary each day to a Telegram channel.
 
 Does nothing unless TELEGRAM_TOKEN (a repository secret) and TELEGRAM_CHAT are set.
 """
@@ -13,44 +13,57 @@ import requests
 from .live import ROOT, append
 
 PAGE = "https://ivanekeeee.github.io/bishkek-air-quality-ai/"
-LEVELS = [(9, "хорошо"), (35.4, "умеренно"), (55.4, "вредно для чувствительных групп"),
-          (125.4, "вредно"), (225.4, "очень вредно")]
 TZ = "Asia/Bishkek"
+# Plain words instead of readings: the first readers told us the numbers mean nothing to them.
+AIR = [(35.4, "дышать можно! Выходите гулять, пока есть такой воздух ❤️"),
+       (55.4, "воздух так себе. С детьми лучше гулять недолго"),
+       (125.4, "смог чувствуется. Без дела на улице лучше не задерживаться"),
+       (225.4, "смог сильный! Детей и пожилых поберегите, пусть побудут дома"),
+       (float("inf"), "дышать просто нечем! Если можете остаться дома, останьтесь ❤️")]
+ASK = ["Как у вас сегодня за окном?", "Горы сегодня видно?", "Чем пахнет в вашем районе?",
+       "Вы сегодня выходите или дома?", "Кому переслать, чтобы оделся теплее?"]
 
 
-def level(v: float) -> str:
-    return next((name for top, name in LEVELS if v <= top), "опасно")
+def words(v: float) -> str:
+    return next(text for top, text in AIR if v <= top)
 
 
-def summary(forecast: dict, now: pd.Timestamp) -> str:
-    """Today's hours from now to 22:00, in the reader's own terms."""
+def summary(forecast: dict, now: pd.Timestamp, slot: str = "morning") -> str:
+    """Morning: today from now to 22:00. Evening: tomorrow from 7:00 to 22:00."""
     h = pd.DataFrame(forecast["hours"])
     h["time"] = pd.to_datetime(h["time"], utc=True).dt.tz_convert(TZ)
-    today = h[(h["time"] >= now) & (h["time"].dt.date == now.tz_convert(TZ).date()) & (h["time"].dt.hour < 22)]
-    today = today.reset_index(drop=True)
-    if len(today) < 4:
-        raise ValueError("not enough hours left today")
-    pairs = today["pm25"].rolling(2).mean()
-    i = int(pairs.idxmin())
-    start, mean = today["time"][i - 1], today["pm25"].mean()
-    lines = [f"Сегодня выходить? Воздух Бишкека на {start:%d.%m}",
-             f"Днём в среднем около {mean:.0f} мкг/м³ PM2.5: {level(mean)}.",
-             f"Чище всего с {start:%H:%M} до {start + pd.Timedelta(hours=2):%H:%M}, около {pairs[i]:.0f}.",
-             f"Мороз: ощущается до {today['feels'].min():.0f} °C.".replace("-", "−")
-             if today["feels"].min() < 0 else ""]
-    if today["snow"].sum() > 0:
-        lines.append("Ждём снег, может быть скользко.")
-    if not forecast["shifted"]:
-        lines.append("Прогноз ещё не подстроен под датчики и может сильно занижать смог.")
-    lines += [f"Воздух по районам и прогноз без интернета: {PAGE}", "Прогноз экспериментальный."]
-    return "\n".join(x for x in lines if x)
-
-
-def due(posted: list[str], issued: pd.Timestamp, now: pd.Timestamp) -> bool:
-    """Once a day, between 7:00 and 12:00, and only with a fresh forecast."""
     local = now.tz_convert(TZ)
-    return (7 <= local.hour < 12 and f"{local:%Y-%m-%d}" not in posted
-            and now - issued < pd.Timedelta(hours=3))
+    day = (local + pd.Timedelta(days=int(slot == "evening"))).date()
+    hours = h[(h["time"] >= now) & (h["time"].dt.date == day) & h["time"].dt.hour.between(7, 21)]
+    hours = hours.reset_index(drop=True)
+    if len(hours) < 4:
+        raise ValueError("not enough hours left")
+    pairs = hours["pm25"].rolling(2).mean()
+    i = int(pairs.idxmin())
+    start, mean, cold = hours["time"][i - 1], hours["pm25"].mean(), hours["feels"].min()
+    lines = [("Доброе утро, Бишкек! Сегодня " if slot == "morning" else "Бишкек, что обещают на завтра: ") + words(mean)]
+    if mean > 35.4 and pairs[i] < 0.85 * mean:
+        lines.append(f"Если надо выйти, легче всего будет с {start:%H:%M} до {start + pd.Timedelta(hours=2):%H:%M}")
+    elif mean > 35.4:
+        lines.append("Хорошего часа для прогулки, похоже, не будет(")
+    if cold <= -10:
+        lines.append(f"И мороз! По ощущениям до −{abs(cold):.0f}, одевайтесь теплее")
+    if hours["snow"].sum() > 0:
+        lines.append("Обещают снег, осторожнее на дорогах!")
+    if not forecast["shifted"]:
+        lines.append("Это прогноз, на деле смог может быть и сильнее")
+    else:
+        lines.append("Это прогноз, он может ошибаться")
+    lines += [f"Что прямо сейчас в вашем районе: {PAGE}", ASK[local.dayofyear % len(ASK)]]
+    return "\n\n".join(lines)
+
+
+def due(posted: list[str], issued: pd.Timestamp, now: pd.Timestamp) -> str | None:
+    """Which post to send now, if any: each one once a day and only with a fresh forecast."""
+    local = now.tz_convert(TZ)
+    slot = "morning" if 7 <= local.hour < 12 else "evening" if 19 <= local.hour < 23 else None
+    fresh = now - issued < pd.Timedelta(hours=3)
+    return slot if slot and fresh and f"{local:%Y-%m-%d} {slot}" not in posted else None
 
 
 def main() -> None:
@@ -61,15 +74,16 @@ def main() -> None:
     now = pd.Timestamp.now(tz="UTC")
     forecast = json.loads((ROOT / "site" / "forecast.json").read_text(encoding="utf-8"))
     path = ROOT / "log" / "posts.csv"
-    posted = pd.read_csv(path)["day"].tolist() if path.exists() else []
-    if not due(posted, pd.Timestamp(forecast["issued"]), now):
+    posted = pd.read_csv(path)["post"].tolist() if path.exists() else []
+    slot = due(posted, pd.Timestamp(forecast["issued"]), now)
+    if slot is None:
         print("no post due")
         return
     r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=30,
-                      json={"chat_id": chat, "text": summary(forecast, now)})
+                      json={"chat_id": chat, "text": summary(forecast, now, slot)})
     if not r.ok:  # the URL holds the token, so never print the exception or the URL
         raise SystemExit(f"Telegram refused the post: {r.status_code}")
-    append(path, ["day"], [[f"{now.tz_convert(TZ):%Y-%m-%d}"]])
+    append(path, ["post"], [[f"{now.tz_convert(TZ):%Y-%m-%d} {slot}"]])
     print("posted")
 
 

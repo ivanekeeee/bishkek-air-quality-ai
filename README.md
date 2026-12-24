@@ -107,10 +107,12 @@ uv run python -m http.server -d site    # open http://localhost:8000
 ```
 
 The downloaded data is in `data/`. To fetch it again: `uv run python -m bishkek_air.fetch`.
-Full results are in `results/`. A GitHub Actions job is scheduled twice an hour
-and keeps readings and forecasts in `log/`. GitHub may delay or skip scheduled runs.
+Full results are in `results/`. A GitHub Actions job runs about once an hour
+and keeps readings and forecasts in `log/`. Each run asks for the next one through the `hourly`
+environment, whose 55-minute wait timer is set in the repository settings. Without that timer the
+runs would follow each other without a pause.
 
-To send a morning summary to a Telegram channel, add the repository secret
+To send morning and evening summaries to a Telegram channel, add the repository secret
 `TELEGRAM_TOKEN` and set `TELEGRAM_CHAT` in the workflow. Without the token nothing is sent.
 
 ## Related work

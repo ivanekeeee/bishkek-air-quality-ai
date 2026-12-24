@@ -1,7 +1,7 @@
 name: forecast
 on:
   schedule:
-    - cron: "8,23,38,53 * * * *"  # often, because GitHub drops some scheduled runs
+    - cron: "8,38 * * * *"  # twice, because GitHub drops some scheduled runs
   workflow_dispatch:
   push:
     branches: [main]
@@ -10,10 +10,10 @@ permissions:
   contents: write
   pages: write
   id-token: write
-concurrency:
-  group: forecast
 jobs:
   forecast:
+    concurrency:
+      group: forecast
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -24,7 +24,7 @@ jobs:
       - run: uv sync --locked
       - run: uv run pytest -q
       - run: uv run python -m bishkek_air.live
-      - name: Morning post to Telegram, if it is set up
+      - name: Morning and evening posts to Telegram, if it is set up
         continue-on-error: true
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
@@ -42,3 +42,20 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+  # GitHub's schedule has not fired for this repository, so each run also asks for the next one.
+  # The environment "hourly" has a wait timer, so waiting uses no runner. A newer run replaces
+  # the waiting one, so there is never more than one.
+  again:
+    needs: forecast
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    environment: hourly
+    permissions:
+      actions: write
+    concurrency:
+      group: again
+      cancel-in-progress: true
+    steps:
+      - run: gh workflow run forecast.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
