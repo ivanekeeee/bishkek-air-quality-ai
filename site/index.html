@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Воздух Бишкека: прогноз PM2.5 на 48 часов</title>
+<meta name="description" content="Открытый экспериментальный прогноз PM2.5 для Бишкека на 48 часов.">
+<style>
+:root{--bg:#eef1f3;--card:#fff;--ink:#18222b;--soft:#52616d;--line:#d5dce1;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#12181d;--card:#1b242b;--ink:#eaf0f3;--soft:#a5b3bd;--line:#33404a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+h1{font-size:1.55rem;line-height:1.2;margin:0}h2{font-size:1.1rem;margin:0 0 8px}
+nav button{font:inherit;min-width:48px;min-height:44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px}
+.big{font-size:2.6rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.big small{font-size:1rem;font-weight:400;color:var(--soft)}
+.tag{display:inline-block;margin-top:8px;padding:4px 12px;border-left:10px solid var(--c);background:var(--bg);border-radius:4px;font-weight:600}
+p{margin:8px 0}.soft{color:var(--soft);font-size:.92rem}
+#chart{display:flex;align-items:flex-end;gap:2px;height:190px;margin-top:12px;border-bottom:1px solid var(--line)}
+#chart i{flex:1;background:var(--c);border-radius:2px 2px 0 0;min-height:2px}
+#axis{display:flex;justify-content:space-between;font-size:.82rem;color:var(--soft);margin-top:6px}
+#notice{font-weight:600}#notice:empty{display:none}.warn{border-left:6px solid #c2410c}a{color:inherit}
+</style>
+</head>
+<body><main>
+<header><h1 data-t="title"></h1>
+<nav aria-label="Language"><button data-l="ru">RU</button> <button data-l="ky">KG</button> <button data-l="en">EN</button></nav></header>
+<section id="status" class="warn" role="status" hidden></section>
+<section><h2 data-t="next"></h2><div class="big"><span id="avg">…</span> <small data-t="unit"></small></div>
+<div class="tag" id="tag"></div><p id="notice"></p><p id="advice"></p><p class="soft" id="error"></p></section>
+<section><h2 data-t="chart"></h2><div id="chart" role="img"></div><div id="axis"></div><p id="peak"></p></section>
+<section><h2 data-t="sensor"></h2><div class="big"><span id="now">…</span> <small data-t="unit"></small></div><p class="soft" data-t="sensorNote"></p></section>
+<section class="warn"><h2 data-t="limits"></h2><p data-t="limitsText"></p></section>
+<p class="soft"><span id="issued"></span> <span data-t="sources"></span></p>
+</main>
+<script>
+const T={
+ru:{title:"Воздух Бишкека",next:"Прогноз: среднее за 24 часа",unit:"мкг/м³ PM2.5",chart:"Следующие 48 часов",sensor:"Датчик «1000 мелочей» сейчас",
+sensorNote:"Сырое показание одного недорогого датчика AirGradient, без поправки. При сильном смоге и высокой влажности такие датчики могут заметно ошибаться.",
+limits:"Это эксперимент",limitsText:"Прогноз строится по погоде и показаниям одного датчика и не видит внезапных выбросов. Он не заменяет официальные предупреждения и советы врача.",
+sources:"Данные: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"нет данных",issued:"Прогноз выпущен",worse:"Датчик сейчас показывает воздух хуже прогноза. Ориентируйтесь на показания датчика.",raw:"Прогноз пока не подстроен под датчик: накоплено мало показаний. Он может сильно занижать смог.",err:e=>`В проверке за январь–март 2026 прогноз на отдельный час ошибался в среднем на ${e} мкг/м³ и чаще занижал смог.`,
+peak:(v,t)=>`Самый грязный час: ${t}, около ${v} мкг/м³.`,old:"Прогноз устарел: последнее обновление не удалось. Не полагайтесь на эти числа.",fail:"Не удалось загрузить прогноз.",
+cat:["Хорошо","Умеренно","Вредно для чувствительных групп","Вредно","Очень вредно","Опасно"],
+adv:["Обычные прогулки подходят всем.","Особо чувствительным людям стоит следить за самочувствием.","Детям, пожилым и людям с болезнями сердца и лёгких лучше сократить долгие нагрузки на улице.","Сократите долгие нагрузки на улице; чувствительным группам лучше их избегать.","Избегайте долгих нагрузок на улице; чувствительным группам лучше остаться в помещении.","По возможности оставайтесь в помещении с закрытыми окнами."]},
+ky:{title:"Бишкектин абасы",next:"Болжол: 24 сааттык орточо",unit:"мкг/м³ PM2.5",chart:"Кийинки 48 саат",sensor:"«1000 мелочей» датчиги азыр",
+sensorNote:"Бир арзан AirGradient датчигинин түзөтүлбөгөн көрсөткүчү. Катуу ышта жана жогорку нымдуулукта мындай датчиктер жаңылышы мүмкүн.",
+limits:"Бул эксперимент",limitsText:"Болжол аба ырайына жана бир датчиктин көрсөткүчүнө негизделген, күтүүсүз чыгарууларды көрбөйт. Ал расмий эскертүүлөрдү жана дарыгердин кеңешин алмаштырбайт.",
+sources:"Маалымат: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"маалымат жок",issued:"Болжол чыккан убакыт",worse:"Датчик азыр болжолдон начар абаны көрсөтүп жатат. Датчиктин көрсөткүчүнө таяныңыз.",raw:"Болжол азырынча датчикке ылайыкталган эмес: көрсөткүчтөр аз топтолгон. Ал ышты кыйла төмөн көрсөтүшү мүмкүн.",err:e=>`2026-жылдын январь–март айларындагы текшерүүдө бир сааттык болжол орточо ${e} мкг/м³ жаңылып, ышты көбүнчө төмөн көрсөткөн.`,
+peak:(v,t)=>`Эң кир саат: ${t}, болжол менен ${v} мкг/м³.`,old:"Болжол эскирген: акыркы жаңыртуу ишке ашкан жок. Бул сандарга таянбаңыз.",fail:"Болжолду жүктөө мүмкүн болгон жок.",
+cat:["Жакшы","Орточо","Сезимтал топтор үчүн зыяндуу","Зыяндуу","Өтө зыяндуу","Коркунучтуу"],
+adv:["Сейилдөө баарына ылайыктуу.","Өзгөчө сезимтал адамдар ден соолугуна көз салсын.","Балдар, улгайгандар, жүрөк жана өпкө оорусу барлар сырттагы узак жүктөмдү азайтсын.","Сырттагы узак жүктөмдү азайтыңыз; сезимтал топтор андан алыс болсун.","Сырттагы узак жүктөмдөн алыс болуңуз; сезимтал топтор үйдө болгону жакшы.","Мүмкүн болсо терезелерди жаап, үйдө болуңуз."]},
+en:{title:"Bishkek air",next:"Forecast: 24-hour average",unit:"µg/m³ PM2.5",chart:"Next 48 hours",sensor:"“1000 Melochey” sensor now",
+sensorNote:"Raw, uncorrected reading from one low-cost AirGradient sensor. Such sensors can be well off in heavy smog and high humidity.",
+limits:"This is an experiment",limitsText:"The forecast uses weather and one sensor, and cannot see sudden emissions. It does not replace official warnings or medical advice.",
+sources:"Data: OpenAQ, AirNow, Open-Meteo, AirGradient.",none:"no data",issued:"Forecast issued",worse:"The sensor is reading worse air than the forecast right now. Go by the sensor.",raw:"This forecast is not yet adjusted to the sensor because few readings are stored. It may show far too little smog.",err:e=>`Tested on January–March 2026, the forecast for a single hour was off by ${e} µg/m³ on average, and more often too low.`,
+peak:(v,t)=>`Worst hour: ${t}, about ${v} µg/m³.`,old:"This forecast is out of date because the last update failed. Do not rely on these numbers.",fail:"The forecast could not be loaded.",
+cat:["Good","Moderate","Unhealthy for sensitive groups","Unhealthy","Very unhealthy","Hazardous"],
+adv:["Normal outdoor activity is fine for everyone.","Unusually sensitive people should watch for symptoms.","Children, older people and those with heart or lung disease should cut back on long outdoor exertion.","Cut back on long outdoor exertion; sensitive groups should avoid it.","Avoid long outdoor exertion; sensitive groups should stay indoors.","Stay indoors with windows closed if you can."]}};
+const LIM=[9,35.4,55.4,125.4,225.4],COL=["#2e9e5b","#d9a400","#e8710a","#d1343b","#8a3fa0","#7a1f3d"];
+const level=v=>{const i=LIM.findIndex(x=>v<=x);return i<0?5:i},$=id=>document.getElementById(id);
+let data=null,failed=false,lang="ru";
+try{const s=localStorage.getItem("lang");if(T[s])lang=s}catch{}
+const when=s=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bishkek",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(s)).map(x=>[x.type,x.value]));return `${p.day}.${p.month} ${p.hour}:${p.minute}`};
+function draw(){
+ const t=T[lang];document.documentElement.lang=lang;document.title=t.title+" · PM2.5";
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
+ document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===lang));
+ const st=$("status");st.hidden=!failed;st.textContent=failed?t.fail:"";
+ if(!data)return;
+ if(Date.now()-new Date(data.issued)>6*36e5){st.hidden=false;st.textContent=t.old}
+ const h=data.hours,avg=h.slice(0,24).reduce((a,x)=>a+x.pm25,0)/24,l=level(avg);
+ $("avg").textContent=Math.round(avg);$("tag").textContent=t.cat[l];$("tag").style.setProperty("--c",COL[l]);const now=data.sensor&&Date.now()-new Date(data.sensor.time)<3*36e5?data.sensor.pm25_raw:null,first=level(h[0].pm25),worse=now!==null&&level(now)>Math.max(l,first);$("advice").textContent=t.adv[worse?level(now):l];$("notice").textContent=[worse?t.worse:"",data.shifted?"":t.raw].join(" ").trim();
+ $("error").textContent=t.err(Math.round(data.typical_error));
+ const top=h.reduce((a,x)=>x.pm25>a.pm25?x:a),peak=t.peak(Math.round(top.pm25),when(top.time));
+ $("peak").textContent=peak;$("chart").setAttribute("aria-label",peak);
+ $("chart").replaceChildren(...h.map(x=>{const b=document.createElement("i");b.style.height=x.pm25/top.pm25*100+"%";b.style.setProperty("--c",COL[level(x.pm25)]);b.title=`${when(x.time)}: ${Math.round(x.pm25)}`;return b}));
+ $("axis").replaceChildren(...[0,24,47].map(i=>{const s=document.createElement("span");s.textContent=when(h[i].time);return s}));
+ $("now").textContent=now===null?t.none:Math.round(now);
+ $("issued").textContent=`${t.issued}: ${when(data.issued)}.`;
+}
+document.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;try{localStorage.setItem("lang",lang)}catch{}draw()});
+draw();
+fetch("forecast.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{data=d;draw()}).catch(()=>{failed=true;draw()});
+</script></body></html>

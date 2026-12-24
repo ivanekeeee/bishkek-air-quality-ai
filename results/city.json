@@ -1,0 +1,142 @@
+{
+  "learned_on": [
+    "2024-10-01 18:00:00+00:00",
+    "2025-02-25 12:00:00+00:00",
+    20129
+  ],
+  "tested_on": [
+    "2026-01-12 18:00:00+00:00",
+    "2026-03-31 12:00:00+00:00",
+    10108
+  ],
+  "carry_tested": {
+    "day1": 0.7553391363147602,
+    "day2": 0.6349642342297752
+  },
+  "test": {
+    "all": {
+      "rows": 10108,
+      "issues": 311,
+      "mean_pm25": 100.4,
+      "scores": {
+        "shifted": {
+          "mae": 54.611,
+          "rmse": 88.877,
+          "bias": -25.276,
+          "unhealthy_recall": 0.689,
+          "unhealthy_precision": 0.762
+        },
+        "base": {
+          "mae": 62.24,
+          "rmse": 100.059,
+          "bias": -54.18,
+          "unhealthy_recall": 0.425,
+          "unhealthy_precision": 0.816
+        },
+        "mean_last_24h": {
+          "mae": 65.574,
+          "rmse": 95.661,
+          "bias": -1.595,
+          "unhealthy_recall": 0.791,
+          "unhealthy_precision": 0.601
+        },
+        "same_hour": {
+          "mae": 65.771,
+          "rmse": 103.28,
+          "bias": -0.629,
+          "unhealthy_recall": 0.686,
+          "unhealthy_precision": 0.686
+        }
+      },
+      "best_simple_baseline": "mean_last_24h",
+      "mae_reduction_95ci": [
+        0.077,
+        0.24
+      ]
+    },
+    "day1": {
+      "rows": 5068,
+      "issues": 311,
+      "mean_pm25": 99.8,
+      "scores": {
+        "shifted": {
+          "mae": 53.169,
+          "rmse": 86.93,
+          "bias": -21.389,
+          "unhealthy_recall": 0.71,
+          "unhealthy_precision": 0.759
+        },
+        "base": {
+          "mae": 61.698,
+          "rmse": 99.435,
+          "bias": -53.594,
+          "unhealthy_recall": 0.434,
+          "unhealthy_precision": 0.818
+        },
+        "mean_last_24h": {
+          "mae": 61.347,
+          "rmse": 88.386,
+          "bias": -1.548,
+          "unhealthy_recall": 0.796,
+          "unhealthy_precision": 0.603
+        },
+        "same_hour": {
+          "mae": 61.864,
+          "rmse": 95.85,
+          "bias": -0.24,
+          "unhealthy_recall": 0.693,
+          "unhealthy_precision": 0.691
+        }
+      },
+      "best_simple_baseline": "mean_last_24h",
+      "mae_reduction_95ci": [
+        0.038,
+        0.221
+      ]
+    },
+    "day2": {
+      "rows": 5040,
+      "issues": 307,
+      "mean_pm25": 100.9,
+      "scores": {
+        "shifted": {
+          "mae": 56.062,
+          "rmse": 90.793,
+          "bias": -29.185,
+          "unhealthy_recall": 0.669,
+          "unhealthy_precision": 0.765
+        },
+        "base": {
+          "mae": 62.785,
+          "rmse": 100.682,
+          "bias": -54.769,
+          "unhealthy_recall": 0.415,
+          "unhealthy_precision": 0.814
+        },
+        "mean_last_24h": {
+          "mae": 69.824,
+          "rmse": 102.457,
+          "bias": -1.642,
+          "unhealthy_recall": 0.786,
+          "unhealthy_precision": 0.599
+        },
+        "same_hour": {
+          "mae": 69.7,
+          "rmse": 110.247,
+          "bias": -1.021,
+          "unhealthy_recall": 0.679,
+          "unhealthy_precision": 0.68
+        }
+      },
+      "best_simple_baseline": "same_hour",
+      "mae_reduction_95ci": [
+        0.044,
+        0.278
+      ]
+    }
+  },
+  "carry_live": {
+    "day1": 0.7716399860604781,
+    "day2": 0.6817561277485729
+  }
+}
